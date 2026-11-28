@@ -53,6 +53,7 @@ Docker builds also run the test suite and production build. See [the three-minut
 - **Deterministic wage ledger:** Store money as integer paise. Show total earnings, received payments, pending wages, working days and contractor balances from actual records. Partial payments and advances are not double-counted. Unallocated advances remain separate until explicitly applied.
 - **Voice-to-ledger:** Speak naturally in English, Hindi, Telugu or mixed language. Final browser-recognized text is interpreted automatically; Gemini, Groq and OpenRouter use the same validated structured response, with configured providers tried in order. A work request opens the existing work form with recognized details filled in; the Zod-backed slot manager marks each field complete, missing, invalid or skipped, updates the form as answers arrive, and asks one localized question at a time while preserving structured facts across turns. A work record requires the contractor, date, work type and description, site, hours per day, days worked, daily wage or total earnings, payment and advance amounts (say ₹0 if none), and payment due date. Payment/advance dates are required only when those amounts are above ₹0; contractor phone, skills and voice notes remain optional. Speech responses use browser speech synthesis. Saving still requires explicit confirmation. Payments remain distinct from earnings; local ledger logic calculates pending wages. Manual entry remains available.
 - **AI provider behavior:** Text interpretation uses configured providers only (Gemini, then Groq, then OpenRouter). If all configured providers fail, the assistant reports the AI error and does not interpret the note locally; manual forms remain available.
+- **Multilingual speech output:** Browser speech remains preferred when a matching voice is installed. If not, the server can generate English, Hindi, or Telugu audio with Gemini TTS when `GEMINI_API_KEY` is configured.
 - **Wage Guardian:** Contractor balances, payment and advance history, upcoming due dates and overdue records. A record is overdue only when it has an agreed due date that has passed. Reminder drafts use saved amounts and dates, are editable, and can be copied or opened as a WhatsApp draft only after the user approves; no message is sent automatically.
 - **Digital Work Passport:** A self-reported work timeline with recorded days, categories, contractor history and earnings. Filter by date range and export the selected work records as CSV or JSON. It is not a verified employment certificate.
 - **Profile and privacy:** Set a name and language, disable microphone input, export local account data, or confirm deletion. Account users can manually back up/restore their ledger to Supabase.
@@ -69,10 +70,13 @@ GROQ_API_KEY=your-server-side-key
 GROQ_MODEL=llama-3.3-70b-versatile
 OPENROUTER_API_KEY=your-server-side-key
 OPENROUTER_MODEL=openai/gpt-4o-mini
+GEMINI_TTS_MODEL=gemini-2.5-flash-preview-tts
 PORT=3001
 ```
 
 Configured providers are tried in order: Gemini, Groq, then OpenRouter. Groq uses JSON mode and the same server-side Zod validation; OpenRouter uses structured JSON output. Direct uploaded-audio transcription remains a Gemini feature, while browser speech recognition submits text to any configured provider. Model availability, quotas and pricing can change; choose models enabled for your accounts. Keys are server-only: never use `VITE_*` variables, add credentials to source control, or expose them in the browser. Without a usable key/model, AI interpretation reports an error; manual forms remain available and no local rule-based interpretation is used.
+
+When the browser has no voice matching the selected language (or no speech-synthesis support), the app can use `/api/ai/tts` with `GEMINI_API_KEY`; `GEMINI_TTS_MODEL` is optional and defaults to `gemini-2.5-flash-preview-tts`. The endpoint is rate-limited and sends only the assistant's response text to Gemini for speech generation. Generated audio is not stored. TTS quota and pricing may differ from text interpretation; check current terms and enable it only if appropriate.
 
 Optional Supabase account support requires these frontend build variables:
 
@@ -90,10 +94,13 @@ For Google sign-in, enable the Google provider in Supabase Auth and add your Goo
 - `GET /api/health` returns the API health status.
 - `POST /api/ai/interpret` accepts `{ "text": "...", "conversationId": "...", "language": "en|hi|te" }`. Gemini, Groq or OpenRouter returns a structured intent and entities validated with Zod. Supported intents cover work, payment, advance, wage/history/balance queries, reminders, corrections, confirmation, cancellation and unknown requests.
 - `POST /api/ai/interpret-audio` accepts a base64 audio note (up to 3 MiB raw audio; 30-second capture cap) in a supported browser format. The app asks before uploading it to Gemini and does not retain the recording.
+- `POST /api/ai/tts` accepts assistant response text and a supported language, and returns generated WAV audio. It requires the server-side `GEMINI_API_KEY`.
 
 AI providers only interpret language; the application calculates every balance locally. Browser speech-recognition availability, regional voices and accent accuracy vary by browser/device, and recognition is not guaranteed offline. The browser's speech provider may process microphone audio under its own privacy policy. Recognized text is sent to the configured AI provider after a worker starts voice input and finishes speaking; captured audio is sent only after the worker chooses transcription. Temporary server conversation context stores structured facts for up to 10 minutes (up to six turns), not raw audio or full transcripts. AI requests are limited to 20 per minute per client IP.
 
 ## Storage, synchronization and privacy
+
+If cloud TTS is used, only the assistant's response text is sent to Gemini for speech generation; the generated audio is not stored.
 
 Signed-in accounts use worker-scoped IndexedDB ledgers. Records persist in that browser; they are not automatically uploaded. Account backup is a **manual JSON snapshot**, not continuous or multi-device synchronization. Each upload replaces the user's prior snapshot; restore is allowed only into an empty local account. Account deletion removes the local workspace and its cloud backup, but does not delete the user's Supabase Auth identity. Legacy local guest records are not deleted, but account-only access no longer exposes them in the application.
 

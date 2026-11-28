@@ -7,7 +7,8 @@ import {
   createSpeechUtterance,
   getSpeechRecognition,
   isSpeechSynthesisAvailable,
-  resolveSpeechVoice
+  resolveSpeechVoice,
+  playCloudSpeech
 } from "../voice/speech";
 import type { SpeechRecognizer } from "../voice/speech";
 
@@ -34,6 +35,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
   const [muted, setMuted] = useState(false);
   const [languageVoiceAvailable, setLanguageVoiceAvailable] = useState<boolean | null>(null);
   const recognitionRef = useRef<SpeechRecognizer | null>(null);
+  const cloudSpeechRef = useRef<AbortController | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const onTranscriptRef = useRef(onTranscript);
   const finalTranscriptRef = useRef("");
@@ -214,26 +216,52 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
     }
 
     const setup = createSpeechUtterance(response, locale);
-    if (!setup) {
-      setMessage(messages.errors.speechUnavailable);
-      setStatus("Error");
-      return;
-    }
-
+    cloudSpeechRef.current?.abort();
+    cloudSpeechRef.current = null;
+    const cloudController = setup?.languageVoiceAvailable ? null : new AbortController();
+    if (cloudController) cloudSpeechRef.current = cloudController;
     const previousUtterance = utteranceRef.current;
     if (previousUtterance) {
       previousUtterance.onstart = null;
       previousUtterance.onend = null;
       previousUtterance.onerror = null;
     }
-    window.speechSynthesis.cancel();
+    utteranceRef.current = null;
+    if (isSpeechSynthesisAvailable()) window.speechSynthesis.cancel();
     if (recognitionRef.current) {
       await new Promise<void>((resolve) => {
         stopWaiterRef.current = resolve;
         stopRecognition("speech");
       });
     }
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || cloudController?.signal.aborted) return;
+
+    if (!setup?.languageVoiceAvailable) {
+      if (!cloudController) {
+        setMessage(messages.errors.speechFailed);
+        setStatus("Error");
+        return;
+      }
+      setLanguageVoiceAvailable(false);
+      setPaused(false);
+      speakingRef.current = true;
+      setStatus("Speaking");
+      try {
+        await playCloudSpeech(response, language, cloudController.signal);
+        if (mountedRef.current && !cloudController.signal.aborted) setStatus("Awaiting Confirmation");
+      } catch {
+        if (mountedRef.current && !cloudController.signal.aborted) {
+          setMessage(messages.errors.speechFailed);
+          setStatus("Error");
+        }
+      } finally {
+        if (cloudSpeechRef.current === cloudController) {
+          speakingRef.current = false;
+          cloudSpeechRef.current = null;
+        }
+      }
+      return;
+    }
 
     setLanguageVoiceAvailable(setup.languageVoiceAvailable);
     setPaused(false);
@@ -256,9 +284,11 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
       setStatus("Error");
     };
     window.speechSynthesis.speak(setup.utterance);
-  }, [locale, messages, muted, stopRecognition]);
+  }, [locale, language, messages, muted, stopRecognition]);
 
   const cancelSpeech = useCallback(() => {
+    cloudSpeechRef.current?.abort();
+    cloudSpeechRef.current = null;
     const utterance = utteranceRef.current;
     if (utterance) {
       utterance.onstart = null;
@@ -308,6 +338,8 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
 
     return () => {
       mountedRef.current = false;
+      cloudSpeechRef.current?.abort();
+      cloudSpeechRef.current = null;
       const recognition = recognitionRef.current;
       recognitionRef.current = null;
       if (recognition) {
@@ -338,6 +370,8 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
   }, [clearStopWaiter, locale]);
 
   useEffect(() => {
+    cloudSpeechRef.current?.abort();
+    cloudSpeechRef.current = null;
     if (recognitionRef.current) stopRecognition("language");
     if (isSpeechSynthesisAvailable()) window.speechSynthesis.cancel();
     speakingRef.current = false;

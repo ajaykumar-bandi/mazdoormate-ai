@@ -5,6 +5,7 @@ import path from "node:path";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { GeminiServiceError, interpretAudioWithGemini, interpretWithGemini } from "./ai/gemini";
+import { generateSpeech } from "./ai/tts";
 import { supportedLanguages } from "./ai/schema";
 
 export const app = express();
@@ -19,6 +20,13 @@ const aiRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "AI request limit reached. Please wait a minute and try again.", code: "AI_RATE_LIMITED" }
+});
+const ttsRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Speech request limit reached. Please wait a minute and try again.", code: "TTS_RATE_LIMITED" }
 });
 
 const conversationFields = {
@@ -85,6 +93,24 @@ app.post("/api/ai/interpret-audio", aiRateLimit, express.json({ limit: "4.2mb" }
     respondWithAiError(error, response);
   } finally {
     bytes.fill(0);
+  }
+});
+
+app.post("/api/ai/tts", ttsRateLimit, express.json({ limit: "16kb" }), async (request, response) => {
+  const parsed = z.object({
+    text: z.string().trim().min(1).max(2000),
+    language: z.enum(supportedLanguages)
+  }).safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({ error: "Provide speech text and a supported language.", code: "INVALID_TTS_REQUEST" });
+    return;
+  }
+
+  try {
+    const audio = await generateSpeech(parsed.data.text, parsed.data.language);
+    response.set("Cache-Control", "no-store").type("audio/wav").send(audio);
+  } catch (error) {
+    respondWithAiError(error, response);
   }
 });
 

@@ -1,3 +1,5 @@
+import type { AppLanguage } from "../services/preferences";
+
 export type SpeechRecognitionResultItem = {
   transcript: string;
 };
@@ -81,4 +83,53 @@ export function createSpeechUtterance(text: string, locale: string): SpeechUtter
     utterance,
     languageVoiceAvailable: Boolean(voice)
   };
+}
+
+export async function playCloudSpeech(text: string, language: AppLanguage, signal: AbortSignal): Promise<void> {
+  const response = await fetch("/api/ai/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, language }),
+    signal
+  });
+  if (!response.ok) throw new Error(`Speech service unavailable (HTTP ${response.status}).`);
+
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.startsWith("audio/")) throw new Error("Speech service returned an unsupported audio response.");
+  const audioUrl = URL.createObjectURL(await response.blob());
+  if (signal.aborted) {
+    URL.revokeObjectURL(audioUrl);
+    return;
+  }
+
+  const audio = new Audio(audioUrl);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const cleanup = () => {
+        signal.removeEventListener("abort", abort);
+        audio.onended = null;
+        audio.onerror = null;
+      };
+      const finish = (error?: Error) => {
+        cleanup();
+        if (error) reject(error);
+        else resolve();
+      };
+      const abort = () => {
+        audio.pause();
+        finish();
+      };
+
+      signal.addEventListener("abort", abort, { once: true });
+      audio.onended = () => finish();
+      audio.onerror = () => finish(new Error("Speech audio could not be played."));
+      void audio.play().catch((error: unknown) => {
+        finish(error instanceof Error ? error : new Error("Speech audio could not be played."));
+      });
+      if (signal.aborted) abort();
+    });
+  } finally {
+    audio.pause();
+    URL.revokeObjectURL(audioUrl);
+  }
 }

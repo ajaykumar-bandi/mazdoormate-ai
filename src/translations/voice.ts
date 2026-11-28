@@ -25,7 +25,7 @@ export const voiceCopy = {
       startFailed: "Could not start listening. Check microphone access and try again.",
       speechUnavailable: "Spoken responses are not supported in this browser. The written response is still available.",
       speechFailed: "The spoken response could not be played. You can read the response and try replaying it.",
-      regionalVoiceUnavailable: "A voice for this language is not installed on this device. Spoken responses may use the browser's default voice; install a Hindi or Telugu text-to-speech voice in your device settings for better pronunciation.",
+      regionalVoiceUnavailable: "This device has no matching local voice. MazdoorMate will try its configured online speech service; if unavailable, the response remains readable on screen.",
       muted: "Spoken responses are muted."
     },
     microphoneRequesting: "Requesting microphone…",
@@ -65,7 +65,7 @@ export const voiceCopy = {
       startFailed: "सुनना शुरू नहीं हो सका। माइक्रोफ़ोन की अनुमति जांचकर फिर कोशिश करें।",
       speechUnavailable: "इस ब्राउज़र में जवाब बोलकर सुनाना उपलब्ध नहीं है। लिखित जवाब पढ़ा जा सकता है।",
       speechFailed: "जवाब की आवाज़ नहीं चल सकी। लिखित जवाब पढ़ें या फिर से चलाने की कोशिश करें।",
-      regionalVoiceUnavailable: "इस डिवाइस में हिंदी बोलने वाली आवाज़ इंस्टॉल नहीं है। जवाब लिखित रूप में उपलब्ध रहेगा; बेहतर उच्चारण के लिए डिवाइस की टेक्स्ट-टू-स्पीच सेटिंग में हिंदी आवाज़ जोड़ें।",
+      regionalVoiceUnavailable: "इस डिवाइस में इस भाषा की आवाज़ उपलब्ध नहीं है। MazdoorMate कॉन्फ़िगर की गई ऑनलाइन आवाज़ सेवा आज़माएगा; वह उपलब्ध न हो तो जवाब स्क्रीन पर पढ़ा जा सकता है।",
       muted: "बोले गए जवाब म्यूट हैं।"
     },
     microphoneRequesting: "माइक्रोफ़ोन की अनुमति मांगी जा रही है…",
@@ -105,7 +105,7 @@ export const voiceCopy = {
       startFailed: "వినడం ప్రారంభం కాలేదు. మైక్రోఫోన్ అనుమతిని పరిశీలించి మళ్లీ ప్రయత్నించండి.",
       speechUnavailable: "ఈ బ్రౌజర్‌లో సమాధానాలను చదివి వినిపించడం అందుబాటులో లేదు. రాత సమాధానం మాత్రం ఉంటుంది.",
       speechFailed: "సమాధానం వినిపించలేదు. రాత సమాధానాన్ని చదవండి లేదా మళ్లీ వినిపించండి.",
-      regionalVoiceUnavailable: "ఈ పరికరంలో తెలుగు వాయిస్ ఇన్‌స్టాల్ కాలేదు. సమాధానం వచనంగా కనిపిస్తుంది; మెరుగైన ఉచ్చారణ కోసం పరికరంలోని Text-to-Speech సెట్టింగ్‌లలో తెలుగు వాయిస్‌ను జోడించండి.",
+      regionalVoiceUnavailable: "ఈ పరికరంలో ఈ భాషకు సరిపోయే వాయిస్ లేదు. MazdoorMate కాన్ఫిగర్ చేసిన ఆన్‌లైన్ వాయిస్ సేవను ప్రయత్నిస్తుంది; అది అందుబాటులో లేకపోతే సమాధానాన్ని తెరపై చదవవచ్చు.",
       muted: "మాట్లాడే సమాధానాలు మ్యూట్‌లో ఉన్నాయి."
     },
     microphoneRequesting: "మైక్రోఫోన్ అనుమతి కోరుతున్నాం…",

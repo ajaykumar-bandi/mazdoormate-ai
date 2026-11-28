@@ -23,7 +23,7 @@ export function WelcomePage() {
       <p className="welcome-eyebrow">{text.welcomeEyebrow}</p>
       <h1 id="welcome-title">{text.welcomeTitle}</h1>
       <p className="welcome-description">{text.welcomeCopy}</p>
-      <button className="button button-outline welcome-main-action" type="button" onClick={() => void voice.speak(welcomeSpeech)} disabled={!voice.speechSynthesisAvailable || voice.status === "Speaking"}>
+      <button className="button button-outline welcome-main-action" type="button" onClick={() => void voice.speak(welcomeSpeech)} disabled={voice.status === "Speaking"}>
         <Volume2 size={18} aria-hidden="true" />{text.hearWelcome}
       </button>
       {voice.message && <p className="welcome-cloud-note" role="status">{voice.message}</p>}

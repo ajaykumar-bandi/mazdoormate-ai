@@ -19,6 +19,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   await new Promise<void>((resolve, reject) => {
     server.close((error) => error ? reject(error) : resolve());
   });
@@ -67,5 +68,56 @@ describe("AI API routes", () => {
     });
     expect(response.status).toBe(503);
     await expect(response.json()).resolves.toMatchObject({ code: "AI_NOT_CONFIGURED" });
+  });
+
+  it("validates cloud speech requests and reports when Gemini is not configured", async () => {
+    const invalid = await fetch(`${baseUrl}/api/ai/tts`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "Hello", language: "fr" })
+    });
+    expect(invalid.status).toBe(400);
+
+    const unconfigured = await fetch(`${baseUrl}/api/ai/tts`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "నమస్కారం", language: "te" })
+    });
+    expect(unconfigured.status).toBe(503);
+    await expect(unconfigured.json()).resolves.toMatchObject({ code: "AI_NOT_CONFIGURED" });
+  });
+
+  it("returns synthesized audio without exposing the Gemini key", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "test-server-key");
+    const originalFetch = globalThis.fetch;
+    const audio = Buffer.from([0, 0, 1, 0]).toString("base64");
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const requestUrl = input instanceof Request ? input.url : String(input);
+      if (requestUrl.startsWith("https://generativelanguage.googleapis.com/")) {
+        expect(new Headers(init?.headers).get("x-goog-api-key")).toBe("test-server-key");
+        return new Response(JSON.stringify({
+          candidates: [{
+            content: {
+              parts: [{ inlineData: { data: audio, mimeType: "audio/L16;codec=pcm;rate=24000" } }]
+            }
+          }]
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      return originalFetch(input, init);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await fetch(`${baseUrl}/api/ai/tts`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "నమస్కారం", language: "te" })
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("audio/wav");
+    const wav = Buffer.from(await response.arrayBuffer());
+    expect(wav.subarray(0, 4).toString()).toBe("RIFF");
+    expect(wav.subarray(8, 12).toString()).toBe("WAVE");
+    expect(wav.toString("utf8")).not.toContain("test-server-key");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

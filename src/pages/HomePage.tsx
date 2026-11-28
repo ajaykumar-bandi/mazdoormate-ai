@@ -611,7 +611,7 @@ export function HomePage() {
             {voice.interimTranscript && <span className="voice-interim"> · {voice.interimTranscript}</span>}
           </p>
           {voice.message && <p className="voice-message" role="alert">{voice.message}<button type="button" onClick={voice.clearMessage} aria-label={voiceTextCopy.dismiss}>×</button></p>}
-          {voice.languageVoiceAvailable === false && voice.speechSynthesisAvailable &&
+          {voice.languageVoiceAvailable === false &&
             <p className="voice-regional-warning" role="status">{voiceTextCopy.errors.regionalVoiceUnavailable}</p>}
           <div className="voice-controls" aria-label={voiceTextCopy.spokenControls}>
             <button type="button" onClick={voice.toggleMuted} aria-pressed={voice.muted} aria-label={voice.muted ? voiceTextCopy.unmute : voiceTextCopy.mute}>
@@ -644,7 +644,12 @@ export function HomePage() {
           {preferences.voiceInputEnabled && !voice.recognitionActive && (!speechRecognitionAvailable || Boolean(voice.message)) && <div className="audio-fallback">
             <strong>{text.audioFallback}</strong>
             <p>{text.audioPrivacy}</p>
-            <button className="audio-record-button" type="button" onClick={() => audioCapture.status === "recording" ? audioCapture.stopRecording() : void audioCapture.startRecording()} aria-pressed={audioCapture.status === "recording"} disabled={aiLoading || audioCapture.status === "requesting"}>
+            <button className="audio-record-button" type="button" onClick={() => audioCapture.status === "recording" ? audioCapture.stopRecording() : void audioCapture.startRecording()} aria-pressed={audioCapture.status === "recording"} disabled={
+              aiLoading ||
+              voice.isStarting ||
+              voice.status === "Speaking" ||
+              audioCapture.status === "requesting"
+            }>
               <Mic size={17} aria-hidden="true" />{audioCapture.status === "requesting" ? text.audioRequesting : audioCapture.status === "recording" ? text.stopAudio : text.recordAudio}
             </button>
             {audioCapture.status === "ready" && <div className="audio-ready">
