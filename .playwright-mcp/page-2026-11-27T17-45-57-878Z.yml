@@ -1,0 +1,18 @@
+- main [ref=e3]:
+  - generic [ref=e4]: MazdoorMate
+  - region "Keep your work and wages in your hands." [ref=e10]:
+    - paragraph [ref=e15]: YOUR WORK. YOUR WAGES. YOUR VOICE.
+    - heading "Keep your work and wages in your hands." [level=1] [ref=e16]
+    - paragraph [ref=e17]: A private, simple way to remember each work day, payment and advance.
+    - generic [ref=e18]:
+      - text: Choose your language
+      - combobox "Choose your language" [ref=e19]:
+        - option "తెలుగు"
+        - option "हिन्दी"
+        - option "English" [selected]
+    - generic [ref=e20]:
+      - button "Create an account" [disabled] [ref=e21]
+      - button "Sign in" [disabled] [ref=e24]
+      - paragraph [ref=e25]: Account access is optional and is not configured here yet. Guest mode works now.
+      - button "Continue as guest" [active] [ref=e26] [cursor=pointer]
+    - paragraph [ref=e27]: Guest records stay on this device. You can use MazdoorMate without an account.

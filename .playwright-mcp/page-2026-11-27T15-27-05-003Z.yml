@@ -1,0 +1,114 @@
+- generic [ref=f10e3]:
+  - link "Skip to content" [ref=f10e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f10e6]:
+    - link "MazdoorMate home" [ref=f10e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f10e12]:
+        - text: MazdoorMate
+        - generic [ref=f10e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=f10e14]: YOUR WORKSPACE
+    - navigation "Main navigation" [ref=f10e15]:
+      - link "Home" [ref=f10e16] [cursor=pointer]:
+        - /url: /
+      - link "Work history" [ref=f10e21] [cursor=pointer]:
+        - /url: /work
+      - link "Wage guardian" [ref=f10e27] [cursor=pointer]:
+        - /url: /guardian
+      - link "Work passport" [ref=f10e34] [cursor=pointer]:
+        - /url: /passport
+      - link "Profile & privacy" [ref=f10e45] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=f10e50]:
+      - generic [ref=f10e51]:
+        - generic [aria-hidden] [ref=f10e52]: ✓
+        - paragraph [ref=f10e53]:
+          - strong [ref=f10e54]: Your records stay yours
+          - generic [ref=f10e55]: English
+      - generic [ref=f10e61]:
+        - strong [ref=f10e62]: Your profile
+        - generic [ref=f10e63]: This device
+  - main [ref=f10e64]:
+    - generic [ref=f10e65]:
+      - generic [ref=f10e66]:
+        - generic [ref=f10e67]: MAZDOORMATE / WORK HISTORY
+        - heading "Work history" [level=1] [ref=f10e68]
+      - generic [ref=f10e69]:
+        - generic [ref=f10e70]: Language
+        - combobox "Choose language" [ref=f10e71]:
+          - option "English" [selected]
+          - option "हिन्दी"
+          - option "తెలుగు"
+    - generic [ref=f10e73]:
+      - generic [ref=f10e74]:
+        - generic [ref=f10e80]:
+          - heading "Your work, remembered" [level=2] [ref=f10e81]
+          - paragraph [ref=f10e82]: Keep a private record of the days you worked and the wages you earned.
+        - button "Add work day" [active] [ref=f10e83] [cursor=pointer]
+      - form "Add a work day" [ref=f10e113]:
+        - generic [ref=f10e114]:
+          - generic [ref=f10e115]:
+            - heading "Add a work day" [level=3] [ref=f10e116]
+            - paragraph [ref=f10e117]: Your record is saved only on this device.
+          - button "Close form" [ref=f10e118] [cursor=pointer]
+        - generic [ref=f10e122]:
+          - generic [ref=f10e123]:
+            - text: Contractor or employer
+            - textbox "Contractor or employer" [ref=f10e124]
+          - generic [ref=f10e125]:
+            - text: Work type
+            - textbox "Work type" [ref=f10e126]
+          - generic [ref=f10e127]:
+            - text: Workplace / site
+            - textbox "Workplace / site" [ref=f10e128]
+          - generic [ref=f10e129]:
+            - text: Work date
+            - textbox "Work date" [ref=f10e130]: 2026-11-27
+          - generic [ref=f10e131]:
+            - text: Hours worked
+            - spinbutton "Hours worked" [ref=f10e132]: "8"
+          - generic [ref=f10e133]:
+            - text: Agreed wage (₹)
+            - spinbutton "Agreed wage (₹)" [ref=f10e134]
+          - generic [ref=f10e135]:
+            - text: Payment received today (₹, optional)
+            - spinbutton "Payment received today (₹, optional)" [ref=f10e136]
+          - generic [ref=f10e137]:
+            - text: Expected payment date
+            - generic [ref=f10e138]: (optional)
+            - textbox "Expected payment date (optional)" [ref=f10e139]
+          - generic [ref=f10e140]:
+            - text: Contractor phone
+            - generic [ref=f10e141]: (optional)
+            - textbox "Contractor phone (optional)" [ref=f10e142]:
+              - /placeholder: Contractor phone
+          - generic [ref=f10e143]:
+            - text: Skills used (comma separated)
+            - textbox "Skills used (comma separated)" [ref=f10e144]
+          - generic [ref=f10e145]:
+            - text: Voice note (optional)
+            - textbox "Voice note (optional)" [ref=f10e146]
+        - generic [ref=f10e147]:
+          - button "Save work day" [ref=f10e148] [cursor=pointer]
+          - button "Cancel" [ref=f10e149] [cursor=pointer]
+      - generic [ref=f10e85]:
+        - generic [ref=f10e86]:
+          - generic [ref=f10e90]: Search contractors, work or skills…
+          - searchbox "Search contractors, work or skills…" [ref=f10e91]
+        - generic [ref=f10e92]:
+          - generic [ref=f10e93]: Filter by period
+          - combobox "Filter by period" [ref=f10e94]:
+            - option "All time" [selected]
+            - option "Today"
+            - option "This week"
+            - option "This month"
+        - generic [ref=f10e95]:
+          - generic [ref=f10e96]: From
+          - textbox "From" [ref=f10e97]
+        - generic [ref=f10e98]:
+          - generic [ref=f10e99]: To
+          - textbox "To" [ref=f10e100]
+      - generic [ref=f10e103]:
+        - heading "Your work story starts here" [level=3] [ref=f10e109]
+        - paragraph [ref=f10e110]: Add a work day to start keeping track of your earnings and payments.
+        - button "Add work day" [ref=f10e111] [cursor=pointer]

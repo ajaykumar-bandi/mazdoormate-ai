@@ -1,0 +1,77 @@
+- generic [ref=f4e3]:
+  - link "Skip to content" [ref=f4e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f4e6]:
+    - link "MazdoorMate home" [ref=f4e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f4e12]:
+        - text: MazdoorMate
+        - generic [ref=f4e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=f4e14]: YOUR WORKSPACE
+    - navigation "Main navigation" [ref=f4e15]:
+      - link "Home" [ref=f4e16] [cursor=pointer]:
+        - /url: /
+      - link "Work history" [ref=f4e21] [cursor=pointer]:
+        - /url: /work
+      - link "Wage guardian" [ref=f4e27] [cursor=pointer]:
+        - /url: /guardian
+      - link "Work passport" [ref=f4e34] [cursor=pointer]:
+        - /url: /passport
+      - link "Profile & privacy" [ref=f4e45] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=f4e50]:
+      - generic [ref=f4e51]:
+        - generic [aria-hidden] [ref=f4e52]: ✓
+        - paragraph [ref=f4e53]:
+          - strong [ref=f4e54]: Your records stay yours
+          - generic [ref=f4e55]: English
+      - generic [ref=f4e61]:
+        - strong [ref=f4e62]: Your profile
+        - generic [ref=f4e63]: This device
+  - main [ref=f4e64]:
+    - generic [ref=f4e65]:
+      - button "Open menu" [ref=f4e254] [cursor=pointer]
+      - generic [ref=f4e66]:
+        - generic [ref=f4e67]: MAZDOORMATE / WORK HISTORY
+        - heading "Work history" [level=1] [ref=f4e182]
+      - generic [ref=f4e69]:
+        - generic [ref=f4e70]: Language
+        - combobox "Choose language" [ref=f4e71]:
+          - option "English" [selected]
+          - option "हिन्दी"
+          - option "తెలుగు"
+    - generic [ref=f4e183]:
+      - generic [ref=f4e184]:
+        - generic [ref=f4e190]:
+          - heading "Your work, remembered" [level=2] [ref=f4e191]
+          - paragraph [ref=f4e192]: Keep a private record of the days you worked and the wages you earned.
+        - button "Add work day" [ref=f4e193] [cursor=pointer]
+      - generic [ref=f4e195]:
+        - generic [ref=f4e196]:
+          - generic [ref=f4e200]: Search contractors, work or skills…
+          - searchbox "Search contractors, work or skills…" [ref=f4e201]
+        - generic [ref=f4e202]:
+          - generic [ref=f4e203]: From
+          - textbox "From" [ref=f4e204]
+        - generic [ref=f4e205]:
+          - generic [ref=f4e206]: To
+          - textbox "To" [ref=f4e207]
+      - generic [ref=f4e208]:
+        - heading "Your work story starts here" [level=3] [ref=f4e214]
+        - paragraph [ref=f4e215]: Add a work day to start keeping track of your earnings and payments.
+        - button "Add work day" [ref=f4e216] [cursor=pointer]
+  - navigation "Main navigation" [ref=f4e256]:
+    - link "Home" [ref=f4e257] [cursor=pointer]:
+      - /url: /
+    - link "Work history" [ref=f4e259] [cursor=pointer]:
+      - /url: /work
+      - generic [ref=f4e260]: Work
+    - link "Wage guardian" [ref=f4e261] [cursor=pointer]:
+      - /url: /guardian
+      - generic [ref=f4e262]: Wages
+    - link "Work passport" [ref=f4e263] [cursor=pointer]:
+      - /url: /passport
+      - generic [ref=f4e264]: Passport
+    - link "Profile & privacy" [ref=f4e265] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=f4e266]: Profile

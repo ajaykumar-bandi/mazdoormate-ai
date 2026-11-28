@@ -1,0 +1,128 @@
+- generic [ref=e3]:
+  - link "Skip to content" [ref=e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=e6]:
+    - link "MazdoorMate home" [ref=e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e12]:
+        - text: MazdoorMate
+        - generic [ref=e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=e14]: మీ పని ప్రదేశం
+    - navigation "Main navigation" [ref=e15]:
+      - link "హోమ్" [ref=e187] [cursor=pointer]:
+        - /url: /
+      - link "పని చరిత్ర" [ref=e188] [cursor=pointer]:
+        - /url: /work
+      - link "వేతన రక్షణ" [ref=e189] [cursor=pointer]:
+        - /url: /guardian
+      - link "పని పాస్‌పోర్ట్" [ref=e190] [cursor=pointer]:
+        - /url: /passport
+      - link "ప్రొఫైల్" [ref=e191] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=e50]:
+      - generic [ref=e51]:
+        - generic [aria-hidden] [ref=e52]: ✓
+        - paragraph [ref=e53]:
+          - strong [ref=e54]: మీ రికార్డులు మీవే
+          - generic [ref=e55]: తెలుగు
+      - generic [ref=e61]:
+        - strong [ref=e62]: మీ పేరు
+        - generic [ref=e63]: ఈ పరికరం
+  - main [ref=e64]:
+    - generic [ref=e65]:
+      - button "Open menu" [ref=e192] [cursor=pointer]
+      - generic [ref=e66]:
+        - generic [ref=e67]: MAZDOORMATE / హోమ్
+        - heading "హోమ్" [level=1] [ref=e194]
+      - generic [ref=e69]:
+        - generic [ref=e70]: భాష
+        - combobox "Choose language" [ref=e71]:
+          - option "English"
+          - option "हिन्दी"
+          - option "తెలుగు" [selected]
+    - generic [ref=e73]:
+      - generic [ref=e74]:
+        - generic [ref=e75]:
+          - paragraph [ref=e76]:
+            - generic [ref=e79]: ఈ రోజు · 27 నవంబర్, శుక్రవారం
+          - heading "నమస్కారం" [level=2] [ref=e195]: నమస్కారం ✦
+          - paragraph [ref=e81]: మీ పనిలో ప్రతి రోజూ లెక్కలోకి రావాలి.
+        - link "మొదటి పనిని జోడించండి" [ref=e196] [cursor=pointer]:
+          - /url: /work
+      - region "మీ పని గురించి చెప్పండి" [ref=e197]:
+        - generic [ref=e88]:
+          - generic [ref=e89]: వింటున్నాను…
+          - heading "మీ పని గురించి చెప్పండి" [level=3] [ref=e198]
+          - paragraph [ref=e92]: సహజంగా మాట్లాడండి. విన్న మాటలను పరిశీలించి, మీ రికార్డు వివరాలు జోడించండి.
+          - button "వినడం ఆపండి" [pressed] [ref=e239] [cursor=pointer]
+          - generic "వింటున్నాను…" [ref=e243]
+          - status [ref=e97]:
+            - strong [ref=e98]: వింటున్నాం
+          - status [ref=e200]: ఈ పరికరంలో ప్రాంతీయ స్వరం అందుబాటులో లేదు. బ్రౌజర్ ఈ భాషలోని మరో స్వరాన్ని ప్రయత్నిస్తుంది; ఉచ్చారణ మారవచ్చు.
+          - generic "Spoken response controls" [ref=e99]:
+            - button "మాట్లాడే సమాధానాలను మ్యూట్ చేయండి" [ref=e201] [cursor=pointer]
+            - button "చివరి సమాధానాన్ని మళ్లీ వినండి" [disabled] [ref=e202]
+          - generic [ref=e109]:
+            - strong [ref=e110]: ఇలా చెప్పండి
+            - generic [ref=e203]: “ఈ రోజు మేస్త్రీ పని చేశాను”
+            - generic [ref=e204]: “నిన్న ₹800 సంపాదించాను”
+          - generic [ref=e113]:
+            - generic [ref=e114]: లేదా నోట్‌ను టైప్ చేయండి (అందుబాటు ఎంపిక)
+            - textbox "పని లేదా చెల్లింపు నోట్ టైప్ చేయండి" [ref=e205]
+          - paragraph [ref=e116]: వాయిస్ గుర్తింపు, ఇంటర్నెట్ అవసరం, యాసల ఖచ్చితత్వం బ్రౌజర్ మరియు పరికరాన్ని బట్టి మారుతాయి. ఇది ఆఫ్‌లైన్‌లో పని చేయకపోవచ్చు.
+        - generic [ref=e117]: YOUR VOICE. YOUR RECORD.
+      - region "మీ ఆర్థిక సారాంశం" [ref=e206]:
+        - 'article "మొత్తం సంపాదన: ₹0" [ref=e207]':
+          - generic [ref=e120]: మొత్తం సంపాదన
+          - strong [ref=e126]: ₹0
+          - generic [ref=e127]: మీ మొదటి పని రోజును నమోదు చేయండి. సంపాదన, చెల్లింపులు ఇక్కడ కనిపిస్తాయి.
+        - 'article "అందిన చెల్లింపులు: ₹0" [ref=e208]':
+          - generic [ref=e129]: అందిన చెల్లింపులు
+          - strong [ref=e134]: ₹0
+          - generic [ref=e135]: కూలికి వర్తింపజేసిన చెల్లింపులు, అడ్వాన్సులు
+        - 'article "రావాల్సిన కూలి: ₹0" [ref=e209]':
+          - generic [ref=e137]: రావాల్సిన కూలి
+          - strong [ref=e143]: ₹0
+          - generic [ref=e144]: ఇంకా అందని మొత్తం
+        - 'article "పని రోజులు: 0" [ref=e210]':
+          - generic [ref=e146]: పని రోజులు
+          - strong [ref=e153]: "0"
+          - generic [ref=e154]: నమోదైన ప్రత్యేక పని రోజులు
+      - generic [ref=e155]:
+        - region "ఇటీవలి పని" [ref=e211]:
+          - generic [ref=e157]:
+            - generic [ref=e158]:
+              - heading "ఇటీవలి పని" [level=3] [ref=e212]
+              - paragraph [ref=e160]: మీరు నమోదు చేసిన తాజా పని రోజులు
+            - link "అన్నీ చూడండి" [ref=e213] [cursor=pointer]:
+              - /url: /work
+          - generic [ref=e214]:
+            - heading "మీ పని కథ ఇక్కడ మొదలవుతుంది" [level=4] [ref=e220]
+            - paragraph [ref=e221]: మీ మొదటి పని రోజును నమోదు చేయండి. సంపాదన, చెల్లింపులు ఇక్కడ కనిపిస్తాయి.
+            - link "మొదటి పనిని జోడించండి" [ref=e222] [cursor=pointer]:
+              - /url: /work
+        - region "వేతన రక్షణ" [ref=e225]:
+          - generic [ref=e171]:
+            - heading "వేతన రక్షణ" [level=3] [ref=e226]
+            - generic [ref=e173]: మీరు నమోదు చేసిన రావాల్సిన కూలి
+          - generic [ref=e174]:
+            - strong [ref=e177]: మీకు బకాయి లేదు
+            - generic [ref=e178]: మీరు నమోదు చేసిన చెల్లించని కూలి ఇక్కడ కనిపిస్తుంది.
+          - link "చెల్లింపు వివరాలు" [ref=e227] [cursor=pointer]:
+            - /url: /guardian
+      - paragraph [ref=e183]: మీ రికార్డులు ఈ పరికరంలోనే ఉంటాయి. ఏమి పంచుకోవాలో మీరే నిర్ణయించండి.
+  - navigation "Main navigation" [ref=e228]:
+    - link "హోమ్" [ref=e229] [cursor=pointer]:
+      - /url: /
+    - link "పని చరిత్ర" [ref=e231] [cursor=pointer]:
+      - /url: /work
+      - generic [ref=e232]: పని
+    - link "వేతన రక్షణ" [ref=e233] [cursor=pointer]:
+      - /url: /guardian
+      - generic [ref=e234]: వేతనం
+    - link "పని పాస్‌పోర్ట్" [ref=e235] [cursor=pointer]:
+      - /url: /passport
+      - generic [ref=e236]: పాస్‌పోర్ట్
+    - link "ప్రొఫైల్ & గోప్యత" [ref=e237] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=e238]: ప్రొఫైల్

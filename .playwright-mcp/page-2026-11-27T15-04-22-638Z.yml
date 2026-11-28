@@ -1,0 +1,97 @@
+- generic [ref=f4e3]:
+  - link "Skip to content" [ref=f4e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f4e6]:
+    - link "MazdoorMate home" [ref=f4e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f4e12]:
+        - text: MazdoorMate
+        - generic [ref=f4e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=f4e14]: YOUR WORKSPACE
+    - navigation "Main navigation" [ref=f4e15]:
+      - link "Home" [ref=f4e16] [cursor=pointer]:
+        - /url: /
+      - link "Work history" [ref=f4e21] [cursor=pointer]:
+        - /url: /work
+      - link "Wage guardian" [ref=f4e27] [cursor=pointer]:
+        - /url: /guardian
+      - link "Work passport" [ref=f4e34] [cursor=pointer]:
+        - /url: /passport
+      - link "Profile & privacy" [ref=f4e45] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=f4e50]:
+      - generic [ref=f4e51]:
+        - generic [aria-hidden] [ref=f4e52]: ✓
+        - paragraph [ref=f4e53]:
+          - strong [ref=f4e54]: Your records stay yours
+          - generic [ref=f4e55]: English
+      - generic [ref=f4e61]:
+        - strong [ref=f4e62]: Your profile
+        - generic [ref=f4e63]: This device
+  - main [ref=f4e64]:
+    - generic [ref=f4e65]:
+      - generic [ref=f4e66]:
+        - generic [ref=f4e67]: MAZDOORMATE / HOME
+        - heading "Home" [level=1] [ref=f4e68]
+      - generic [ref=f4e69]:
+        - generic [ref=f4e70]: Language
+        - combobox "Choose language" [ref=f4e71]:
+          - option "English" [selected]
+          - option "हिन्दी"
+          - option "తెలుగు"
+    - generic [ref=f4e73]:
+      - generic [ref=f4e74]:
+        - generic [ref=f4e75]:
+          - paragraph [ref=f4e76]:
+            - generic [ref=f4e79]: TODAY · Friday, 27 November
+          - heading "Namaste" [level=2] [ref=f4e80]: Namaste ✦
+          - paragraph [ref=f4e81]: Your work deserves to be counted.
+        - link "Add your first work day" [ref=f4e82] [cursor=pointer]:
+          - /url: /work
+      - region "Tell us about your work" [ref=f4e87]:
+        - generic [ref=f4e88]:
+          - generic [ref=f4e89]: Tell us about your work
+          - heading "Tell us about your work" [level=3] [ref=f4e91]
+          - paragraph [ref=f4e92]: Speak naturally. Review the words, then add the details for your record.
+          - button "Tap to speak" [ref=f4e93] [cursor=pointer]
+          - generic [ref=f4e97]:
+            - strong [ref=f4e98]: Try saying
+            - generic [ref=f4e99]: “I worked as a mason today”
+            - generic [ref=f4e100]: “I earned ₹800 yesterday”
+        - generic [ref=f4e101]: YOUR VOICE. YOUR RECORD.
+      - region "Your financial summary" [ref=f4e102]:
+        - 'article "Total earnings: ₹0" [ref=f4e103]':
+          - generic [ref=f4e104]: Total earnings
+          - strong [ref=f4e110]: ₹0
+          - generic [ref=f4e111]: Add your first work day. Your earnings and payment records will appear here.
+        - 'article "Received payments: ₹0" [ref=f4e112]':
+          - generic [ref=f4e113]: Received payments
+          - strong [ref=f4e118]: ₹0
+          - generic [ref=f4e119]: Payments you marked as received
+        - 'article "Pending wages: ₹0" [ref=f4e120]':
+          - generic [ref=f4e121]: Pending wages
+          - strong [ref=f4e127]: ₹0
+          - generic [ref=f4e128]: Still waiting to be paid
+        - 'article "Days worked: 0" [ref=f4e129]':
+          - generic [ref=f4e130]: Days worked
+          - strong [ref=f4e137]: "0"
+          - generic [ref=f4e138]: Unique work days on record
+      - generic [ref=f4e139]:
+        - region "Recent work" [ref=f4e140]:
+          - generic [ref=f4e141]:
+            - generic [ref=f4e142]:
+              - heading "Recent work" [level=3] [ref=f4e143]
+              - paragraph [ref=f4e144]: Your latest recorded days
+            - link "View all" [ref=f4e145] [cursor=pointer]:
+              - /url: /work
+          - status [ref=f4e148]: Loading your work…
+        - region "Wage guardian" [ref=f4e149]:
+          - generic [ref=f4e155]:
+            - heading "Wage guardian" [level=3] [ref=f4e156]
+            - generic [ref=f4e157]: Unpaid work you’ve recorded
+          - generic [ref=f4e158]:
+            - strong [ref=f4e161]: You’re all caught up
+            - generic [ref=f4e162]: Any unpaid wages you record will show here.
+          - link "See payment details" [ref=f4e164] [cursor=pointer]:
+            - /url: /guardian
+      - paragraph [ref=f4e167]: Your records are stored on this device. You choose what to share.

@@ -1,0 +1,105 @@
+- generic [ref=f3e3]:
+  - link "Skip to content" [ref=f3e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f3e6]:
+    - link "MazdoorMate home" [ref=f3e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f3e12]:
+        - text: MazdoorMate
+        - generic [ref=f3e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=f3e14]: YOUR WORKSPACE
+    - navigation "Main navigation" [ref=f3e15]:
+      - link "Home" [ref=f3e16] [cursor=pointer]:
+        - /url: /
+      - link "Work history" [ref=f3e21] [cursor=pointer]:
+        - /url: /work
+      - link "Wage guardian" [ref=f3e27] [cursor=pointer]:
+        - /url: /guardian
+      - link "Work passport" [ref=f3e34] [cursor=pointer]:
+        - /url: /passport
+      - link "Profile & privacy" [ref=f3e45] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - generic [aria-hidden] [ref=f3e52]: ✓
+        - paragraph [ref=f3e53]:
+          - strong [ref=f3e54]: Your records stay yours
+          - generic [ref=f3e55]: English
+      - generic [ref=f3e61]:
+        - strong [ref=f3e62]: Your profile
+        - generic [ref=f3e63]: This device
+  - main [ref=f3e64]:
+    - generic [ref=f3e65]:
+      - button "Open menu" [ref=f3e66] [cursor=pointer]
+      - generic [ref=f3e68]:
+        - generic [ref=f3e69]: MAZDOORMATE / PROFILE & PRIVACY
+        - heading "Profile & privacy" [level=1] [ref=f3e70]
+      - generic [ref=f3e71]:
+        - generic [ref=f3e72]: Language
+        - combobox "Choose language" [ref=f3e73]:
+          - option "English" [selected]
+          - option "हिन्दी"
+          - option "తెలుగు"
+    - generic [ref=f3e75]:
+      - generic [ref=f3e81]:
+        - heading "Your profile" [level=2] [ref=f3e82]
+        - paragraph [ref=f3e83]: Set your preferences and stay in control of your information.
+      - generic [ref=f3e84]:
+        - generic [ref=f3e85]:
+          - generic [ref=f3e90]:
+            - text: Worker name
+            - textbox "Worker name" [ref=f3e91]:
+              - /placeholder: Add your name (optional)
+          - button "Save name" [ref=f3e92] [cursor=pointer]
+        - region "Language" [ref=f3e93]:
+          - generic [ref=f3e101]:
+            - heading "Language" [level=3] [ref=f3e102]
+            - paragraph [ref=f3e103]: Choose your language for voice input and navigation labels.
+          - group "Language" [ref=f3e104]:
+            - button "తెలుగు Telugu" [ref=f3e105] [cursor=pointer]:
+              - generic [ref=f3e106]: తెలుగు
+              - generic [ref=f3e107]: Telugu
+            - button "हिन्दी Hindi" [ref=f3e108] [cursor=pointer]:
+              - generic [ref=f3e109]: हिन्दी
+              - generic [ref=f3e110]: Hindi
+            - button "English English" [pressed] [ref=f3e111] [cursor=pointer]:
+              - generic [ref=f3e112]: English
+              - generic [ref=f3e113]: English
+        - region "Voice input" [ref=f3e114]:
+          - generic [ref=f3e120]:
+            - heading "Voice input" [level=3] [ref=f3e121]
+            - paragraph [ref=f3e122]: Speech recognition runs in your browser. Availability depends on your device.
+          - generic [ref=f3e123]:
+            - generic [ref=f3e124]:
+              - strong [ref=f3e125]: Allow microphone input
+              - generic [ref=f3e126]: Turn this off any time to disable voice capture in MazdoorMate.
+            - checkbox "Allow microphone input Turn this off any time to disable voice capture in MazdoorMate." [checked] [ref=f3e127]
+          - paragraph [ref=f3e128]: This browser may process speech according to its own privacy policy. MazdoorMate does not store audio recordings.
+        - region "Privacy & your data" [ref=f3e129]:
+          - generic [ref=f3e136]:
+            - heading "Privacy & your data" [level=3] [ref=f3e137]
+            - paragraph [ref=f3e138]: Entries stay in this browser unless you choose to use an account and cloud backup.
+          - generic [ref=f3e139]:
+            - button "Download my data" [ref=f3e140] [cursor=pointer]
+            - button "Delete all my data" [ref=f3e144] [cursor=pointer]
+        - region "Guest workspace" [ref=f3e148]:
+          - generic [ref=f3e154]:
+            - heading "Guest workspace" [level=3] [ref=f3e155]
+            - paragraph [ref=f3e156]: Entries stay in this browser unless you choose to use an account and cloud backup.
+          - button "Account options" [ref=f3e157] [cursor=pointer]
+        - paragraph [ref=f3e158]: Your work history is self-reported. You choose what to export or share.
+  - navigation "Main navigation" [ref=f3e162]:
+    - link "Home" [ref=f3e163] [cursor=pointer]:
+      - /url: /
+    - link "Work history" [ref=f3e165] [cursor=pointer]:
+      - /url: /work
+      - generic [ref=f3e166]: Work
+    - link "Wage guardian" [ref=f3e167] [cursor=pointer]:
+      - /url: /guardian
+      - generic [ref=f3e168]: Wages
+    - link "Work passport" [ref=f3e169] [cursor=pointer]:
+      - /url: /passport
+      - generic [ref=f3e170]: Passport
+    - link "Profile & privacy" [ref=f3e171] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=f3e172]: Profile

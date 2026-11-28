@@ -1,0 +1,113 @@
+- generic [ref=f3e3]:
+  - link "Skip to content" [ref=f3e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f3e6]:
+    - link "MazdoorMate home" [ref=f3e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f3e12]:
+        - text: MazdoorMate
+        - generic [ref=f3e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=f3e14]: మీ పని ప్రదేశం
+    - navigation "Main navigation" [ref=f3e15]:
+      - link "హోమ్" [ref=f3e16] [cursor=pointer]:
+        - /url: /
+      - link "పని చరిత్ర" [ref=f3e21] [cursor=pointer]:
+        - /url: /work
+      - link "వేతన రక్షణ" [ref=f3e27] [cursor=pointer]:
+        - /url: /guardian
+      - link "పని పాస్‌పోర్ట్" [ref=f3e34] [cursor=pointer]:
+        - /url: /passport
+      - link "ప్రొఫైల్" [ref=f3e45] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=f3e50]:
+      - generic [ref=f3e51]:
+        - generic [aria-hidden] [ref=f3e52]: ✓
+        - paragraph [ref=f3e53]:
+          - strong [ref=f3e54]: మీ రికార్డులు మీవే
+          - generic [ref=f3e55]: తెలుగు
+      - generic [ref=f3e61]:
+        - strong [ref=f3e62]: మీ పేరు
+        - generic [ref=f3e63]: ఈ పరికరం
+  - main [ref=f3e64]:
+    - generic [ref=f3e65]:
+      - button "Open menu" [ref=f3e66] [cursor=pointer]
+      - generic [ref=f3e68]:
+        - generic [ref=f3e69]: MAZDOORMATE / హోమ్
+        - heading "హోమ్" [level=1] [ref=f3e70]
+      - generic [ref=f3e71]:
+        - generic [ref=f3e72]: భాష
+        - combobox "Choose language" [ref=f3e73]:
+          - option "English"
+          - option "हिन्दी"
+          - option "తెలుగు" [selected]
+    - generic [ref=f3e75]:
+      - generic [ref=f3e76]:
+        - generic [ref=f3e77]:
+          - paragraph [ref=f3e78]:
+            - generic [ref=f3e81]: ఈ రోజు · 27 నవంబర్, శుక్రవారం
+          - heading "నమస్కారం" [level=2] [ref=f3e82]: నమస్కారం ✦
+          - paragraph [ref=f3e83]: మీ పనిలో ప్రతి రోజూ లెక్కలోకి రావాలి.
+        - link "మొదటి పనిని జోడించండి" [ref=f3e84] [cursor=pointer]:
+          - /url: /work
+      - region "మీ పని గురించి చెప్పండి" [ref=f3e88]:
+        - generic [ref=f3e89]:
+          - generic [ref=f3e90]: మీ పని గురించి చెప్పండి
+          - heading "మీ పని గురించి చెప్పండి" [level=3] [ref=f3e92]
+          - paragraph [ref=f3e93]: సహజంగా మాట్లాడండి. విన్న మాటలను పరిశీలించి, మీ రికార్డు వివరాలు జోడించండి.
+          - button "మాట్లాడటానికి నొక్కండి" [ref=f3e94] [cursor=pointer]
+          - generic [ref=f3e98]:
+            - strong [ref=f3e99]: ఇలా చెప్పండి
+            - generic [ref=f3e100]: “ఈ రోజు మేస్త్రీ పని చేశాను”
+            - generic [ref=f3e101]: “నిన్న ₹800 సంపాదించాను”
+        - generic [ref=f3e102]: YOUR VOICE. YOUR RECORD.
+      - region "మీ ఆర్థిక సారాంశం" [ref=f3e103]:
+        - 'article "మొత్తం సంపాదన: ₹0" [ref=f3e104]':
+          - generic [ref=f3e105]: మొత్తం సంపాదన
+          - strong [ref=f3e111]: ₹0
+          - generic [ref=f3e112]: మీ మొదటి పని రోజును నమోదు చేయండి. సంపాదన, చెల్లింపులు ఇక్కడ కనిపిస్తాయి.
+        - 'article "అందిన చెల్లింపులు: ₹0" [ref=f3e113]':
+          - generic [ref=f3e114]: అందిన చెల్లింపులు
+          - strong [ref=f3e119]: ₹0
+          - generic [ref=f3e120]: మీరు అందినట్లు గుర్తించిన చెల్లింపులు
+        - 'article "రావాల్సిన కూలి: ₹0" [ref=f3e121]':
+          - generic [ref=f3e122]: రావాల్సిన కూలి
+          - strong [ref=f3e128]: ₹0
+          - generic [ref=f3e129]: ఇంకా అందని మొత్తం
+        - 'article "పని రోజులు: 0" [ref=f3e130]':
+          - generic [ref=f3e131]: పని రోజులు
+          - strong [ref=f3e138]: "0"
+          - generic [ref=f3e139]: నమోదైన ప్రత్యేక పని రోజులు
+      - generic [ref=f3e140]:
+        - region "ఇటీవలి పని" [ref=f3e141]:
+          - generic [ref=f3e142]:
+            - generic [ref=f3e143]:
+              - heading "ఇటీవలి పని" [level=3] [ref=f3e144]
+              - paragraph [ref=f3e145]: మీరు నమోదు చేసిన తాజా పని రోజులు
+            - link "అన్నీ చూడండి" [ref=f3e146] [cursor=pointer]:
+              - /url: /work
+          - status [ref=f3e149]: Loading your work…
+        - region "వేతన రక్షణ" [ref=f3e150]:
+          - generic [ref=f3e156]:
+            - heading "వేతన రక్షణ" [level=3] [ref=f3e157]
+            - generic [ref=f3e158]: మీరు నమోదు చేసిన రావాల్సిన కూలి
+          - generic [ref=f3e159]:
+            - strong [ref=f3e162]: మీకు బకాయి లేదు
+            - generic [ref=f3e163]: మీరు నమోదు చేసిన చెల్లించని కూలి ఇక్కడ కనిపిస్తుంది.
+          - link "చెల్లింపు వివరాలు" [ref=f3e165] [cursor=pointer]:
+            - /url: /guardian
+      - paragraph [ref=f3e168]: మీ రికార్డులు ఈ పరికరంలోనే ఉంటాయి. ఏమి పంచుకోవాలో మీరే నిర్ణయించండి.
+  - navigation "Main navigation" [ref=f3e172]:
+    - link "హోమ్" [ref=f3e173] [cursor=pointer]:
+      - /url: /
+    - link "పని చరిత్ర" [ref=f3e175] [cursor=pointer]:
+      - /url: /work
+      - generic [ref=f3e176]: పని
+    - link "వేతన రక్షణ" [ref=f3e177] [cursor=pointer]:
+      - /url: /guardian
+      - generic [ref=f3e178]: వేతనం
+    - link "పని పాస్‌పోర్ట్" [ref=f3e179] [cursor=pointer]:
+      - /url: /passport
+      - generic [ref=f3e180]: పాస్‌పోర్ట్
+    - link "ప్రొఫైల్ & గోప్యత" [ref=f3e181] [cursor=pointer]:
+      - /url: /profile
+      - generic [ref=f3e182]: ప్రొఫైల్

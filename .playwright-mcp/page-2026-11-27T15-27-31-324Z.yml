@@ -1,0 +1,93 @@
+- generic [ref=f10e3]:
+  - link "Skip to content" [ref=f10e4] [cursor=pointer]:
+    - /url: "#main-content"
+  - complementary [ref=f10e6]:
+    - link "MazdoorMate home" [ref=f10e7] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f10e12]:
+        - text: MazdoorMate
+        - generic [ref=f10e13]: Your work. Your wages. Your voice.
+    - paragraph [ref=f10e14]: YOUR WORKSPACE
+    - navigation "Main navigation" [ref=f10e15]:
+      - link "Home" [ref=f10e16] [cursor=pointer]:
+        - /url: /
+      - link "Work history" [ref=f10e21] [cursor=pointer]:
+        - /url: /work
+      - link "Wage guardian" [ref=f10e27] [cursor=pointer]:
+        - /url: /guardian
+      - link "Work passport" [ref=f10e34] [cursor=pointer]:
+        - /url: /passport
+      - link "Profile & privacy" [ref=f10e45] [cursor=pointer]:
+        - /url: /profile
+    - generic [ref=f10e50]:
+      - generic [ref=f10e51]:
+        - generic [aria-hidden] [ref=f10e52]: ✓
+        - paragraph [ref=f10e53]:
+          - strong [ref=f10e54]: Your records stay yours
+          - generic [ref=f10e55]: English
+      - generic [ref=f10e61]:
+        - strong [ref=f10e62]: Your profile
+        - generic [ref=f10e63]: This device
+  - main [ref=f10e64]:
+    - generic [ref=f10e65]:
+      - generic [ref=f10e66]:
+        - generic [ref=f10e67]: MAZDOORMATE / WORK HISTORY
+        - heading "Work history" [level=1] [ref=f10e68]
+      - generic [ref=f10e69]:
+        - generic [ref=f10e70]: Language
+        - combobox "Choose language" [ref=f10e71]:
+          - option "English" [selected]
+          - option "हिन्दी"
+          - option "తెలుగు"
+    - generic [ref=f10e73]:
+      - generic [ref=f10e74]:
+        - generic [ref=f10e80]:
+          - heading "Your work, remembered" [level=2] [ref=f10e81]
+          - paragraph [ref=f10e82]: Keep a private record of the days you worked and the wages you earned.
+        - button "Add work day" [ref=f10e83] [cursor=pointer]
+      - generic [ref=f10e85]:
+        - generic [ref=f10e86]:
+          - generic [ref=f10e90]: Search contractors, work or skills…
+          - searchbox "Search contractors, work or skills…" [ref=f10e91]
+        - generic [ref=f10e92]:
+          - generic [ref=f10e93]: Filter by period
+          - combobox "Filter by period" [ref=f10e94]:
+            - option "All time" [selected]
+            - option "Today"
+            - option "This week"
+            - option "This month"
+        - generic [ref=f10e95]:
+          - generic [ref=f10e96]: From
+          - textbox "From" [ref=f10e97]
+        - generic [ref=f10e98]:
+          - generic [ref=f10e99]: To
+          - textbox "To" [ref=f10e100]
+      - generic "Work records" [ref=f10e155]:
+        - article [ref=f10e156]:
+          - generic [ref=f10e157]:
+            - generic [aria-hidden] [ref=f10e158]: R
+            - generic [ref=f10e159]:
+              - heading "Mason" [level=3] [ref=f10e160]
+              - paragraph [ref=f10e161]: Ramesh · Site 1
+            - time [ref=f10e162]: 27 Nov 2026
+            - strong [ref=f10e165]: ₹800
+            - generic [ref=f10e166]: Partially paid
+          - generic [ref=f10e167]:
+            - generic [ref=f10e168]: 8 hours
+            - generic [ref=f10e169]: "Received: ₹300"
+            - strong [ref=f10e170]: "Outstanding wages: ₹500"
+          - generic [ref=f10e171]:
+            - button "Record payment" [active] [ref=f10e172] [cursor=pointer]
+            - button "Edit" [ref=f10e173] [cursor=pointer]
+            - button "Delete" [ref=f10e176] [cursor=pointer]
+          - generic [ref=f10e180]:
+            - generic [ref=f10e181]:
+              - text: Amount received (₹)
+              - spinbutton "Amount received (₹)" [ref=f10e182]
+            - generic [ref=f10e183]:
+              - text: Payment date
+              - textbox "Payment date" [ref=f10e184]: 2026-11-27
+            - generic [ref=f10e185]: "Outstanding: ₹500"
+            - generic [ref=f10e186]:
+              - button "Save payment" [ref=f10e187] [cursor=pointer]
+              - button "Cancel" [ref=f10e188] [cursor=pointer]

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.tsupgrader/
+.vercel/
+.env
+.env.*
+!.env.example
+*.zip
+credentials.json
+client_secret*.json
+.DS_Store
+npm-debug.log*
