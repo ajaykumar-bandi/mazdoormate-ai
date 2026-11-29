@@ -3,6 +3,8 @@ import "./redesign.css";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import { isSupabaseConfigured } from "./auth/supabase";
+import { hasWorkspaceAccess } from "./auth/workspaceAccess";
 import { AppLayout } from "./layouts/AppLayout";
 import { AuthPage } from "./pages/AuthPage";
 const GuardianPage = lazy(() => import("./pages/GuardianPage").then(module => ({ default: module.GuardianPage })));
@@ -22,7 +24,7 @@ function AppRoutes() {
   if (state === "loading") {
     return <main className="app-loading" role="status">Loading your workspace…</main>;
   }
-  const hasWorkspace = state === "account" && Boolean(session);
+  const hasWorkspace = hasWorkspaceAccess(state, Boolean(session), isSupabaseConfigured);
   return (
     <Routes>
       <Route path="/welcome" element={state === "account" ? <Navigate to="/" replace /> : <WelcomePage />} />

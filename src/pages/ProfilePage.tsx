@@ -148,8 +148,8 @@ export function ProfilePage() {
 
       <section className="settings-section" aria-labelledby="account-heading">
         <div className="settings-section-title"><span className="setting-icon"><ShieldCheck size={19} aria-hidden="true" /></span><div>
-          <h3 id="account-heading">{authText[preferences.language].accountMode}</h3>
-          <p>{authText[preferences.language].accountSetupHint}</p>
+          <h3 id="account-heading">{workspace === "account" ? authText[preferences.language].accountMode : authText[preferences.language].guestMode}</h3>
+          <p>{workspace === "account" ? authText[preferences.language].accountSetupHint : authText[preferences.language].guestNote}</p>
         </div></div>
         {workspace === "account" && session && <div>
           <p className="account-email">{authText[preferences.language].signedInAs}: <strong>{session.user.email}</strong></p>

@@ -7,7 +7,7 @@ import { formatPaise, groupPendingByEmployer, totalEarned, totalPending, totalRe
 import { useAudioCapture } from "../hooks/useAudioCapture";
 import { usePreferences } from "../hooks/usePreferences";
 import { useVoiceInput } from "../hooks/useVoiceInput";
-import { interpretAudioNote, interpretWorkNote } from "../ai/gemini";
+import { AiRequestError, interpretAudioNote, interpretWorkNote } from "../ai/gemini";
 import { getSpeechRecognition } from "../voice/speech";
 import { voiceCopy } from "../translations/voice";
 import { getWorkEntries } from "../services/workEntries";
@@ -43,6 +43,7 @@ const copy = {
     answerQuestion: "Tap to answer",
     confirmSave: "Confirm and save",
     aiUnavailable: "The AI assistant is unavailable. Check the AI provider configuration and try again. Nothing was saved.",
+    aiNotConfigured: "AI key not configured. Supported work details may still be understood on this device; otherwise use the manual form. Nothing was saved.",
     cancelDraft: "Cancel",
     reviewAddWork: "Review & Add Work Record",
     reviewPayment: "Review & Record Payment",
@@ -102,6 +103,7 @@ const copy = {
     answerQuestion: "जवाब देने के लिए दबाएं",
     confirmSave: "पुष्टि करके सेव करें",
     aiUnavailable: "AI सहायक उपलब्ध नहीं है। AI provider configuration जाँचें और फिर कोशिश करें। कुछ भी सेव नहीं हुआ।",
+    aiNotConfigured: "AI provider की key सेट नहीं है। कुछ काम की जानकारी इस डिवाइस पर समझी जा सकती है; नहीं तो मैन्युअल फ़ॉर्म इस्तेमाल करें। कुछ भी सेव नहीं हुआ।",
     cancelDraft: "रद्द करें",
     reviewAddWork: "जांचें और काम का रिकॉर्ड जोड़ें",
     reviewPayment: "जांचें और भुगतान दर्ज करें",
@@ -160,6 +162,7 @@ const copy = {
     answerQuestion: "సమాధానం చెప్పడానికి నొక్కండి",
     confirmSave: "నిర్ధారించి సేవ్ చేయండి",
     aiUnavailable: "AI సహాయకుడు అందుబాటులో లేరు. AI provider configuration తనిఖీ చేసి మళ్లీ ప్రయత్నించండి. ఏదీ సేవ్ కాలేదు.",
+    aiNotConfigured: "AI provider కీ కాన్ఫిగర్ చేయలేదు. కొన్ని పని వివరాలను ఈ పరికరంలో అర్థం చేసుకోవచ్చు; లేకపోతే మాన్యువల్ ఫారమ్‌ను వాడండి. ఏదీ సేవ్ కాలేదు.",
     cancelDraft: "రద్దు చేయండి",
     reviewAddWork: "పరిశీలించి పని రికార్డును జోడించండి",
     reviewPayment: "పరిశీలించి చెల్లింపును నమోదు చేయండి",
@@ -500,14 +503,16 @@ export function HomePage() {
           return;
         }
       }
+      const aiNotConfigured = error instanceof AiRequestError && error.code === "AI_NOT_CONFIGURED";
+      const message = aiNotConfigured ? text.aiNotConfigured : text.aiUnavailable;
       const reason = error instanceof Error ? error.message : "The assistant is unavailable right now.";
       setAiResponse(null);
       setInterpretationSource(null);
-      setAssistantReply(text.aiUnavailable);
+      setAssistantReply(message);
       setWorkflowLink("");
-      setAiError(reason);
+      setAiError(aiNotConfigured ? "" : reason);
       voice.setAssistantStatus("Error");
-      await voice.speak(text.aiUnavailable);
+      await voice.speak(message);
     } finally {
       setAiLoading(false);
     }

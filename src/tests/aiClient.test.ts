@@ -36,6 +36,27 @@ const currentResult: ConversationInterpretation = {
 describe("AI client response compatibility", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("preserves the explicit AI_NOT_CONFIGURED error when no provider keys are set", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: vi.fn().mockResolvedValue({
+        code: "AI_NOT_CONFIGURED",
+        error: "AI assistance is not configured."
+      })
+    }));
+
+    await expect(interpretWorkNote(
+      "I worked for Ramesh today.",
+      "8c96785c-f754-4c63-8750-07117e6027b7",
+      "en"
+    )).rejects.toMatchObject({
+      name: "AiRequestError",
+      code: "AI_NOT_CONFIGURED",
+      status: 503
+    });
+  });
+
   it("accepts older API responses that omit newer nullable entity fields", async () => {
     const legacyEntities: Partial<ConversationEntities> = { ...currentResult.entities };
     delete legacyEntities.contractorPhone;
