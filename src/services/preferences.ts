@@ -57,6 +57,11 @@ export function getRecognitionLocale(language: AppLanguage): string {
   return "en-IN";
 }
 
+export function getRecognitionFallbackLocale(locale: string): string | null {
+  const separator = locale.indexOf("-");
+  return separator > 0 ? locale.slice(0, separator) : null;
+}
+
 export const languageNames: Record<AppLanguage, string> = {
   en: "English",
   hi: "हिन्दी",

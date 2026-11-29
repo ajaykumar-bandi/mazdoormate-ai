@@ -57,7 +57,7 @@ export function isNegativeConfirmation(text: string): boolean {
 }
 
 export function isWorkStatement(text: string): boolean {
-  return /\bworked\b|\bdid\s+(?:some\s+)?work\b|\bwork(?:ed)?\s+for\b|\b(?:add|record|log)\s+(?:a\s+)?(?:new\s+)?work\b|\bi\s+have\s+get\b|\bi\s+(?:got|have\s+got)\b|\b(?:received|gained|earned)\b|काम.{0,60}(?:किया|की|था|करा|दर्ज|जोड़)|मजदूरी की|मज़दूरी की|काम जोड़|काम दर्ज|పని చేశా|పని చేశాను|పనిచేశాను|పని నమోదు|పని జోడ/iu
+  return /\bworked\b|\bworking\b|\bdid\s+(?:some\s+)?work\b|\bwork(?:ed)?\s+for\b|\b(?:add|record|log)\s+(?:a\s+)?(?:new\s+)?work\b|\bi\s+have\s+get\b|\bi\s+(?:got|have\s+got)\b|\b(?:received|gained|earned)\b|काम.{0,80}(?:किया|की|था|थी|थे|करा|दर्ज|जोड़|करता|करती|करते|करने)|मजदूरी.{0,40}(?:की|कर)|मज़दूरी.{0,40}(?:की|कर)|काम जोड़|काम दर्ज|పని\s*(?:చేశా|చేశాను|చేసా|చేసాను|చేశాం|చేస్తున్నా|చేస్తున్నాను|చేసిన)|పని నమోదు|పని జోడ|కూలి పని/iu
     .test(text);
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRecognitionLocale } from "../services/preferences";
+import { getRecognitionFallbackLocale, getRecognitionLocale } from "../services/preferences";
 import { getVoiceErrorMessageKey } from "../translations/voice";
 import { resolveSpeechVoice } from "../voice/speech";
 
@@ -18,6 +18,13 @@ describe("voice language and error handling", () => {
     expect(getRecognitionLocale("te")).toBe("te-IN");
     expect(getRecognitionLocale("hi")).toBe("hi-IN");
     expect(getRecognitionLocale("en")).toBe("en-IN");
+  });
+
+  it("falls back to the base language when a regional recognition locale is unsupported", () => {
+    expect(getRecognitionFallbackLocale("te-IN")).toBe("te");
+    expect(getRecognitionFallbackLocale("hi-IN")).toBe("hi");
+    expect(getRecognitionFallbackLocale("en-IN")).toBe("en");
+    expect(getRecognitionFallbackLocale("te")).toBeNull();
   });
 
   it("prefers an exact regional speech voice and falls back within the language", () => {
