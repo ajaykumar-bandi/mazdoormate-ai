@@ -7,7 +7,7 @@ import { usePreferences } from "../hooks/usePreferences";
 import { languageNames, type AppLanguage } from "../services/preferences";
 
 const pageTitles: Record<AppLanguage, Record<string, string>> = {
-  en: { "/": "Home", "/work": "Work history", "/guardian": "Wage guardian", "/passport": "Work passport", "/profile": "Profile & privacy" },
+  en: { "/": "Overview", "/work": "Work records", "/guardian": "Wage guardian", "/passport": "Work passport", "/profile": "My profile" },
   hi: { "/": "होम", "/work": "काम का रिकॉर्ड", "/guardian": "मज़दूरी सुरक्षा", "/passport": "काम का पासपोर्ट", "/profile": "प्रोफ़ाइल और गोपनीयता" },
   te: { "/": "హోమ్", "/work": "పని చరిత్ర", "/guardian": "వేతన రక్షణ", "/passport": "పని పాస్‌పోర్ట్", "/profile": "ప్రొఫైల్ & గోప్యత" }
 };
@@ -15,7 +15,7 @@ const pageTitles: Record<AppLanguage, Record<string, string>> = {
 const mobileIcons = [House, BriefcaseBusiness, HeartHandshake, Fingerprint, UserRound];
 const mobileItems = [
   { to: "/", name: { en: "Home", hi: "होम", te: "హోమ్" } },
-  { to: "/work", name: { en: "Work", hi: "काम", te: "పని" } },
+  { to: "/work", name: { en: "Records", hi: "काम", te: "పని" } },
   { to: "/guardian", name: { en: "Wages", hi: "वेतन", te: "వేతనం" } },
   { to: "/passport", name: { en: "Passport", hi: "पासपोर्ट", te: "పాస్‌పోర్ట్" } },
   { to: "/profile", name: { en: "Profile", hi: "प्रोफ़ाइल", te: "ప్రొఫైల్" } }

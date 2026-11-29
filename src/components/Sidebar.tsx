@@ -4,11 +4,11 @@ import { languageNames, type AppLanguage, type WorkerPreferences } from "../serv
 
 const navigation: Record<AppLanguage, Array<{ to: string; label: string; icon: typeof House; end?: boolean }>> = {
   en: [
-    { to: "/", label: "Home", icon: House, end: true },
-    { to: "/work", label: "Work history", icon: BriefcaseBusiness },
+    { to: "/", label: "Overview", icon: House, end: true },
+    { to: "/work", label: "Work records", icon: BriefcaseBusiness },
     { to: "/guardian", label: "Wage guardian", icon: HeartHandshake },
     { to: "/passport", label: "Work passport", icon: Fingerprint },
-    { to: "/profile", label: "Profile & privacy", icon: UserRound }
+    { to: "/profile", label: "My profile", icon: UserRound }
   ],
   hi: [
     { to: "/", label: "होम", icon: House, end: true },

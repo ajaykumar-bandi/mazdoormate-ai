@@ -7,7 +7,8 @@ import { isSupabaseConfigured } from "../auth/supabase";
 import { usePreferences } from "../hooks/usePreferences";
 import { getActiveWorkerId } from "../services/activeWorker";
 import { deleteCloudBackup, restoreCloudBackup, saveCloudBackup } from "../services/ledgerTransfer";
-import { clearAllUserData, getLedgerExport, saveWorkerProfileName } from "../services/workEntries";
+import { clearAllUserData, getLedgerExport, getWorkEntries, saveWorkerProfileName } from "../services/workEntries";
+import { buildPassportCsv } from "../services/passportExport";
 import { removePreferences } from "../services/preferences";
 import { authText } from "../translations/auth";
 import { pageText } from "../translations/pages";
@@ -71,23 +72,35 @@ export function ProfilePage() {
     }
   };
 
-  const exportData = async () => {
+  const exportData = async (format: "csv" | "json") => {
     try {
-      const ledger = await getLedgerExport();
-      const exportData = {
-        exportedAt: new Date().toISOString(),
-        product: "MazdoorMate AI",
-        recordType: "Self-reported; amounts are integer paise; stored in this browser",
-        preferences,
-        ...ledger
-      };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" }));
+      let contents: string;
+      let count: number;
+      if (format === "csv") {
+        const entries = await getWorkEntries();
+        contents = buildPassportCsv(entries);
+        count = entries.length;
+      } else {
+        const ledger = await getLedgerExport();
+        contents = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          product: "MazdoorMate AI",
+          recordType: "Self-reported; amounts are integer paise; stored in this browser",
+          preferences,
+          ...ledger
+        }, null, 2);
+        count = ledger.workRecords.length;
+      }
+      const mimeType = format === "csv" ? "text/csv;charset=utf-8" : "application/json;charset=utf-8";
+      const url = URL.createObjectURL(new Blob([contents], { type: mimeType }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = `mazdoormate-records-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `mazdoormate-records-${new Date().toISOString().slice(0, 10)}.${format}`;
+      document.body.append(link);
       link.click();
+      link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setNotice(`${text.exportReady} ${ledger.workRecords.length} ${ledger.workRecords.length === 1 ? text.record : text.records}.`);
+      setNotice(`${text.exportReady} ${count} ${count === 1 ? text.record : text.records}.`);
       setError("");
     } catch (cause) {
       console.error("Could not export local data.", cause);
@@ -113,7 +126,7 @@ export function ProfilePage() {
     }
   };
 
-  return <section className="page-section">
+  return <section className="page-section mm-profile-page">
     <div className="section-intro"><span className="section-icon" aria-hidden="true"><UserRound size={23} /></span><div><h2>{text.profileTitle}</h2><p>{text.profileIntro}</p></div></div>
     {notice && <p className="form-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">×</button></p>}
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -166,7 +179,8 @@ export function ProfilePage() {
       <section className="settings-section" aria-labelledby="privacy-heading">
         <div className="settings-section-title"><span className="setting-icon"><LockKeyhole size={19} aria-hidden="true" /></span><div><h3 id="privacy-heading">{text.privacy}</h3><p>{text.privacyHint}</p></div></div>
         <div className="privacy-actions">
-          <button className="button button-outline" type="button" onClick={() => void exportData()}><Download size={18} aria-hidden="true" />{text.export}</button>
+          <button className="button button-outline" type="button" onClick={() => void exportData("json")}><Download size={18} aria-hidden="true" />{text.exportJson}</button>
+          <button className="button button-outline" type="button" onClick={() => void exportData("csv")}><Download size={18} aria-hidden="true" />{text.exportCsv}</button>
           <button className="button button-danger" type="button" onClick={() => void deleteData()}><Trash2 size={18} aria-hidden="true" />{text.deleteAll}</button>
         </div>
       </section>

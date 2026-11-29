@@ -587,7 +587,7 @@ export function HomePage() {
   const currencyFormatter = new Intl.NumberFormat(locale, { style: "currency", currency: "INR" });
 
   return (
-    <div className="dashboard">
+    <div className="dashboard mm-home">
       <section className="welcome-row">
         <div>
           <p className="date-line"><CalendarDays size={17} aria-hidden="true" /><span>{text.today} · {todayLabel}</span></p>
@@ -602,18 +602,6 @@ export function HomePage() {
           <div className="voice-kicker"><span className="voice-status-dot" aria-hidden="true" />{voice.listening ? text.listening : text.speakTitle}</div>
           <h3 id="voice-title">{text.speakTitle}</h3>
           <p>{text.speakHint}</p>
-          <aside className="voice-guidance" aria-labelledby="voice-guidance-title">
-            <h4 id="voice-guidance-title">{text.guidanceTitle}</h4>
-            <div className="voice-guidance-columns">
-              <div><strong>{preferences.language === "hi" ? "ज़रूरी" : preferences.language === "te" ? "తప్పనిసరి" : "Required"}</strong>
-                <ul>{text.requiredFields.map((field) => <li key={field}>{field}</li>)}</ul>
-              </div>
-              <div><strong>{preferences.language === "hi" ? "वैकल्पिक" : preferences.language === "te" ? "ఐచ్ఛికం" : "Optional"}</strong>
-                <ul>{text.optionalFields.map((field) => <li key={field}>{field}</li>)}</ul>
-              </div>
-            </div>
-            <p><strong>{text.examples}:</strong> {text.guidanceExample}</p>
-          </aside>
           <button className="voice-cta" type="button" onClick={startVoice} aria-pressed={voice.listening} disabled={voice.isStarting || voice.status === "Speaking"}>
             {voice.isStarting ? <LoaderCircle size={22} className="voice-spinner" aria-hidden="true" /> : <Mic size={22} aria-hidden="true" />}
             {voice.isStarting ? voiceTextCopy.microphoneRequesting : voice.listening ? text.stop : voiceDraft?.intent === "RECORD_WORK" && !pendingWrite ? text.answerQuestion : text.speak}
@@ -646,6 +634,18 @@ export function HomePage() {
               <Square size={15} aria-hidden="true" />{voiceTextCopy.stopSpeaking}
             </button>}
           </div>
+          <details className="voice-guidance mm-help">
+            <summary id="voice-guidance-title">{text.guidanceTitle}</summary>
+            <div className="voice-guidance-columns">
+              <div><strong>{preferences.language === "hi" ? "ज़रूरी" : preferences.language === "te" ? "తప్పనిసరి" : "Required"}</strong>
+                <ul>{text.requiredFields.map((field) => <li key={field}>{field}</li>)}</ul>
+              </div>
+              <div><strong>{preferences.language === "hi" ? "वैकल्पिक" : preferences.language === "te" ? "ఐచ్ఛికం" : "Optional"}</strong>
+                <ul>{text.optionalFields.map((field) => <li key={field}>{field}</li>)}</ul>
+              </div>
+            </div>
+            <p><strong>{text.examples}:</strong> {text.guidanceExample}</p>
+          </details>
           <div className="voice-examples"><strong>{text.examples}</strong>{text.examplesList.map((example) => <span key={example}>{example}</span>)}</div>
           <label className="manual-voice-fallback" htmlFor="manual-voice-note">
             <span>{voiceTextCopy.typeFallback}</span>
@@ -776,6 +776,11 @@ export function HomePage() {
         <StatCard label={text.days} value={new Intl.NumberFormat(locale).format(days)} note={text.daysNote} icon={BriefcaseBusiness} tone="blue" />
       </section>
 
+      <nav className="mm-quick" aria-label={preferences.language === "hi" ? "त्वरित लिंक" : preferences.language === "te" ? "త్వరిత లింకులు" : "Quick links"}>
+        <Link to="/work"><BriefcaseBusiness size={20} aria-hidden="true" />{text.addWork}</Link>
+        <Link to="/guardian"><Wallet size={20} aria-hidden="true" />{text.seeGuardian}</Link>
+        <Link to="/passport"><CalendarDays size={20} aria-hidden="true" />{preferences.language === "te" ? "పని పాస్‌పోర్ట్" : preferences.language === "hi" ? "काम का पासपोर्ट" : "Work passport"}</Link>
+      </nav>
       <div className="content-grid">
         <section className="panel recent-panel" aria-labelledby="recent-title">
           <div className="panel-heading">

@@ -1,0 +1,258 @@
+
+/* MazdoorMate AI — Premium UI */
+
+:root {
+  --mm-navy: #172554;
+  --mm-blue: #1e40af;
+  --mm-amber: #fbbf24;
+  --mm-ivory: #f8f6ef;
+  --mm-muted: #64748b;
+  --mm-border: #e2e8f0;
+}
+
+/* Desktop navigation */
+
+.app-shell .sidebar {
+  background: linear-gradient(
+    180deg,
+    #172554 0%,
+    #14234d 100%
+  );
+  color: #ffffff;
+  padding: 24px 16px;
+  border-right: 0;
+}
+
+.sidebar a {
+  min-height: 48px;
+  border-radius: 12px;
+  transition: background 160ms ease,
+              color 160ms ease;
+}
+
+.sidebar a:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.sidebar a[aria-current="page"] {
+  background: rgba(96, 165, 250, 0.22);
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--mm-amber);
+}
+
+.sidebar .brand-mark {
+  background: var(--mm-amber);
+  color: var(--mm-navy);
+  border-radius: 14px;
+}
+
+/* Dashboard */
+
+.mm-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+.mm-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.mm-dashboard-header h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin: 0;
+}
+
+.mm-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mm-stat-card {
+  padding: 20px;
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  background: var(--white, #ffffff);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.mm-stat-card p {
+  font-size: 13px;
+  margin: 12px 0 5px;
+  color: var(--mm-muted);
+}
+
+.mm-stat-card h2 {
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  margin: 0;
+}
+
+.mm-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: var(--mm-blue);
+}
+
+/* Compact voice instructions */
+
+.mm-voice-help {
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.mm-voice-help summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+}
+
+.mm-voice-help ul {
+  padding-left: 20px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+/* Profile */
+
+.mm-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.mm-profile-banner {
+  background: linear-gradient(
+    120deg,
+    #172554,
+    #1e40af
+  );
+  color: white;
+  padding: 28px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.mm-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #fef3c7;
+  color: #172554;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.mm-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mm-profile-card {
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--mm-border);
+  background: var(--white, #ffffff);
+}
+
+.mm-profile-card input,
+.mm-profile-card select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+}
+
+.mm-primary-button {
+  background: var(--mm-blue);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mm-primary-button:hover {
+  background: var(--mm-navy);
+}
+
+.mm-primary-button:focus-visible,
+.mm-voice-help summary:focus-visible {
+  outline: 3px solid var(--mm-amber);
+  outline-offset: 3px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1024px) {
+  .mm-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .mm-dashboard {
+    gap: 16px;
+  }
+
+  .mm-stats-grid {
+    gap: 10px;
+  }
+
+  .mm-stat-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .mm-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mm-profile-banner {
+    padding: 20px;
+  }
+
+  .mm-avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
+  }
+
+  .mm-profile-card {
+    padding: 16px;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar a,
+  .mm-primary-button {
+    transition: none;
+    animation: none;
+  }
+}
