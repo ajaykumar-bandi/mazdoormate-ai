@@ -1,4 +1,5 @@
 import React, { lazy, Suspense } from "react";
+import "./redesign.css";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
@@ -14,6 +15,7 @@ import "./styles.css";
 import "./premium.css";
 import "./redesign.css";
 import "./theme.css";
+import "./mm-refresh.css";
 
 function AppRoutes() {
   const { state, session } = useAuth();
