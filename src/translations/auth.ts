@@ -11,6 +11,7 @@ export const authText: Record<AppLanguage, {
   accountRequired: string;
   guest: string;
   guestNote: string;
+  localAccessError: string;
   cloudUnavailable: string;
   back: string;
   name: string;
@@ -48,8 +49,9 @@ export const authText: Record<AppLanguage, {
     createAccount: "Create an account",
     signIn: "Sign in",
     accountRequired: "Create an account or sign in to access your work records.",
-    guest: "Continue as guest",
+    guest: "Continue without account",
     guestNote: "Guest records stay on this device. You can use MazdoorMate without an account.",
+    localAccessError: "Could not enable local access. Check this browser's storage permissions and try again.",
     cloudUnavailable: "Account access is not available until Supabase is configured.",
     back: "Back",
     name: "Name (optional)",
@@ -87,8 +89,9 @@ export const authText: Record<AppLanguage, {
     createAccount: "खाता बनाएं",
     signIn: "साइन इन",
     accountRequired: "अपने काम के रिकॉर्ड देखने के लिए खाता बनाएं या साइन इन करें।",
-    guest: "मेहमान के रूप में जारी रखें",
+    guest: "खाते के बिना जारी रखें",
     guestNote: "मेहमान रिकॉर्ड इसी डिवाइस पर रहते हैं। अकाउंट के बिना भी ऐप इस्तेमाल करें।",
+    localAccessError: "लोकल इस्तेमाल शुरू नहीं हो सका। ब्राउज़र स्टोरेज की अनुमति जांचें और फिर कोशिश करें।",
     cloudUnavailable: "Supabase सेट होने तक खाता सुविधा उपलब्ध नहीं है।",
     back: "वापस",
     name: "नाम (वैकल्पिक)",
@@ -126,8 +129,9 @@ export const authText: Record<AppLanguage, {
     createAccount: "ఖాతాను సృష్టించండి",
     signIn: "సైన్ ఇన్",
     accountRequired: "మీ పని రికార్డులను చూడటానికి ఖాతా సృష్టించండి లేదా సైన్ ఇన్ చేయండి.",
-    guest: "అతిథిగా కొనసాగండి",
+    guest: "ఖాతా లేకుండా కొనసాగండి",
     guestNote: "అతిథి రికార్డులు ఈ పరికరంలోనే ఉంటాయి. ఖాతా లేకుండానే MazdoorMate వాడవచ్చు.",
+    localAccessError: "స్థానిక ప్రాప్యతను ప్రారంభించలేకపోయాం. బ్రౌజర్ స్టోరేజ్ అనుమతులను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
     cloudUnavailable: "Supabaseను కాన్ఫిగర్ చేసే వరకు ఖాతా సదుపాయం అందుబాటులో ఉండదు.",
     back: "వెనక్కి",
     name: "పేరు (ఐచ్ఛికం)",

@@ -4,7 +4,11 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
   import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+export function hasSupabaseCredentials(url: string | undefined, anonKey: string | undefined): boolean {
+  return Boolean(url?.trim() && anonKey?.trim());
+}
+
+export const isSupabaseConfigured = hasSupabaseCredentials(supabaseUrl, supabaseAnonKey);
 
 let clientPromise: Promise<SupabaseClient | null> | undefined;
 

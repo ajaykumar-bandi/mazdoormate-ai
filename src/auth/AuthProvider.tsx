@@ -4,12 +4,13 @@ import { LOCAL_WORKER_ID } from "../types/work";
 import { setActiveWorkerId } from "../services/activeWorker";
 import { getPreferences, savePreferences } from "../services/preferences";
 import { getSupabaseClient, isSupabaseConfigured } from "./supabase";
+import type { WorkspaceState } from "./workspaceAccess";
 
-type WorkspaceState = "loading" | "welcome" | "account";
 type AuthContextValue = {
   state: WorkspaceState;
   session: Session | null;
   authError: string;
+  continueWithoutAccount: () => void;
   signInWithGoogle: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, name: string) => Promise<boolean>;
@@ -18,6 +19,14 @@ type AuthContextValue = {
 
 const guestChoiceKey = "mazdoormate.guestAccess";
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function hasGuestAccessChoice(): boolean {
+  try {
+    return localStorage.getItem(guestChoiceKey) === "true";
+  } catch {
+    return false;
+  }
+}
 
 function activateSession(session: Session | null): void {
   if (session?.user.id) {
@@ -44,15 +53,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState(nextSession ? "account" : "welcome");
   }, []);
 
+  const continueWithoutAccount = useCallback(() => {
+    if (isSupabaseConfigured) {
+      throw new Error("Local access is unavailable while account authentication is configured.");
+    }
+    setActiveWorkerId(LOCAL_WORKER_ID);
+    localStorage.setItem(guestChoiceKey, "true");
+    setSession(null);
+    setAuthError("");
+    setState("local");
+  }, []);
+
   useEffect(() => {
-    localStorage.removeItem(guestChoiceKey);
     let active = true;
     let unsubscribe = () => {};
     if (!isSupabaseConfigured) {
       setActiveWorkerId(LOCAL_WORKER_ID);
-      setState("welcome");
+      setState(hasGuestAccessChoice() ? "local" : "welcome");
       return () => { active = false; };
     }
+    localStorage.removeItem(guestChoiceKey);
 
     void getSupabaseClient().then(async (client) => {
       if (!active || !client) return;
@@ -128,8 +148,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const value = useMemo(() => ({
-    state, session, authError, signInWithGoogle, signIn, signUp, signOut
-  }), [state, session, authError, signInWithGoogle, signIn, signUp, signOut]);
+    state, session, authError, continueWithoutAccount, signInWithGoogle, signIn, signUp, signOut
+  }), [state, session, authError, continueWithoutAccount, signInWithGoogle, signIn, signUp, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
