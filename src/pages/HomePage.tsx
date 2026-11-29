@@ -12,7 +12,7 @@ import { getSpeechRecognition } from "../voice/speech";
 import { voiceCopy } from "../translations/voice";
 import { getWorkEntries } from "../services/workEntries";
 import { clearPendingVoiceWorkDraft, savePendingVoiceWorkDraft } from "../services/pendingVoiceWorkDraft";
-import { interpretLocally, isWorkStatement } from "../ai/localFallback";
+import { interpretLocally } from "../ai/localFallback";
 import { executeVoiceAction, prepareVoiceAction, updateVoiceDraft } from "../services/voiceWorkflow";
 import type { VoiceDraft, VoicePendingAction } from "../services/voiceWorkflow";
 import type { ConversationInterpretation, SupportedLanguage } from "../../server/ai/schema";
@@ -486,7 +486,7 @@ export function HomePage() {
         : await interpretWorkNote(submitted, conversationId.current, language);
       conversationId.current = response.conversationId;
       if (response.result.transcript) setVoiceText(response.result.transcript);
-      if (response.result.intent === "UNKNOWN" && !audio && isWorkStatement(submitted)) {
+      if (response.result.intent === "UNKNOWN" && !audio) {
         const local = interpretLocally(submitted, entries, language);
         if (local.result?.intent === "RECORD_WORK") {
           await handleInterpretation(local.result, "On-device fallback");
@@ -496,7 +496,7 @@ export function HomePage() {
       await handleInterpretation(response.result);
       if (audio) audioCapture.discardRecording();
     } catch (error) {
-      if (!audio && isWorkStatement(submitted)) {
+      if (!audio) {
         const local = interpretLocally(submitted, entries, language);
         if (local.result?.intent === "RECORD_WORK") {
           await handleInterpretation(local.result, "On-device fallback");

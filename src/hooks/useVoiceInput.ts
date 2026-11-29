@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppLanguage } from "../services/preferences";
-import { getRecognitionLocale } from "../services/preferences";
+import { getRecognitionFallbackLocale, getRecognitionLocale } from "../services/preferences";
 import { voiceCopy, getVoiceErrorMessageKey } from "../translations/voice";
 import type { VoiceErrorKey } from "../translations/voice";
 import {
@@ -35,6 +35,9 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
   const [muted, setMuted] = useState(false);
   const [languageVoiceAvailable, setLanguageVoiceAvailable] = useState<boolean | null>(null);
   const recognitionRef = useRef<SpeechRecognizer | null>(null);
+  const fallbackLocaleRef = useRef<string | null>(null);
+  const fallbackAttemptedRef = useRef(false);
+  const startListeningRef = useRef<(preserveTranscript?: boolean, recognitionLocale?: string) => void>(() => undefined);
   const cloudSpeechRef = useRef<AbortController | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const onTranscriptRef = useRef(onTranscript);
@@ -93,7 +96,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
     stopRecognition("pause");
   }, [stopRecognition]);
 
-  const startListening = useCallback((preserveTranscript = false) => {
+  const startListening = useCallback((preserveTranscript = false, recognitionLocale = locale) => {
     if (recognitionRef.current || speakingRef.current) return;
     const Recognition = getSpeechRecognition();
     if (!Recognition) {
@@ -109,6 +112,8 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
     interimTranscriptRef.current = "";
     if (!preserveTranscript) {
       finalTranscriptRef.current = "";
+      fallbackAttemptedRef.current = false;
+      fallbackLocaleRef.current = null;
     }
     errorSeenRef.current = false;
     stopReasonRef.current = null;
@@ -116,7 +121,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
     const recognition = new Recognition();
     recognitionRef.current = recognition;
     setRecognitionActive(true);
-    recognition.lang = locale;
+    recognition.lang = recognitionLocale;
     recognition.continuous = false;
     recognition.interimResults = true;
 
@@ -144,6 +149,14 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
 
     recognition.onerror = (event) => {
       if (stopReasonRef.current && event.error === "aborted") return;
+      const fallbackLocale = event.error === "language-not-supported"
+        ? getRecognitionFallbackLocale(recognition.lang)
+        : null;
+      if (fallbackLocale && !fallbackAttemptedRef.current) {
+        fallbackAttemptedRef.current = true;
+        fallbackLocaleRef.current = fallbackLocale;
+        return;
+      }
       errorSeenRef.current = true;
       if (!mountedRef.current) return;
       setIsStarting(false);
@@ -157,6 +170,23 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
       stopReasonRef.current = null;
       const finalTranscript = finalTranscriptRef.current.trim();
       const partialTranscript = interimTranscriptRef.current.trim();
+      const fallbackLocale = fallbackLocaleRef.current;
+      fallbackLocaleRef.current = null;
+
+      if (fallbackLocale && !finalTranscript && reason !== "user" && reason !== "pause" && reason !== "language") {
+        if (mountedRef.current) {
+          setRecognitionActive(false);
+          setIsStarting(false);
+          setInterimTranscript("");
+          setMessage("");
+          setStatus("Idle");
+          window.setTimeout(() => {
+            if (mountedRef.current) startListeningRef.current(true, fallbackLocale);
+          }, 0);
+        }
+        clearStopWaiter();
+        return;
+      }
 
       if (mountedRef.current) {
         setRecognitionActive(false);
@@ -198,6 +228,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
       setStatus("Error");
     }
   }, [locale, messages]);
+  startListeningRef.current = startListening;
 
   const resumeListening = useCallback(() => {
     if (!paused) return;

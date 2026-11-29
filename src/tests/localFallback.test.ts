@@ -21,6 +21,19 @@ const entries: WorkEntry[] = [{
 }];
 
 describe("clearly labelled local fallback", () => {
+  it("recognizes spoken work statements in English, Hindi and Telugu", () => {
+    const statements: Array<[string, "en" | "hi" | "te"]> = [
+      ["I am working for Ramesh today as a mason", "en"],
+      ["आज मैं Ramesh के साथ मिस्त्री का काम करता हूँ", "hi"],
+      ["ఈ రోజు Ramesh దగ్గర మేస్త్రీ పని చేసాను", "te"]
+    ];
+
+    for (const [statement, language] of statements) {
+      const result = interpretLocally(statement, entries, language);
+      expect(result.result?.intent).toBe("RECORD_WORK");
+    }
+  });
+
   it("answers wage queries from saved integer-paise records only", () => {
     const result = interpretLocally("What are my pending wages?", entries, "en");
     expect(result.message).toContain("₹500");
