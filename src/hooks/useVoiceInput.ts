@@ -239,7 +239,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
     if (!setup?.languageVoiceAvailable) {
       if (!cloudController) {
         setMessage(messages.errors.speechFailed);
-        setStatus("Error");
+        setStatus("Awaiting Confirmation");
         return;
       }
       setLanguageVoiceAvailable(false);
@@ -252,7 +252,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
       } catch {
         if (mountedRef.current && !cloudController.signal.aborted) {
           setMessage(messages.errors.speechFailed);
-          setStatus("Error");
+          setStatus("Awaiting Confirmation");
         }
       } finally {
         if (cloudSpeechRef.current === cloudController) {
@@ -281,7 +281,7 @@ export function useVoiceInput(onTranscript: (text: string) => void, language: Ap
       utteranceRef.current = null;
       if (!mountedRef.current || event.error === "canceled" || event.error === "interrupted") return;
       setMessage(messages.errors.speechFailed);
-      setStatus("Error");
+      setStatus("Awaiting Confirmation");
     };
     window.speechSynthesis.speak(setup.utterance);
   }, [locale, language, messages, muted, stopRecognition]);

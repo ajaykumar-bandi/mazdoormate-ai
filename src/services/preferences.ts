@@ -6,6 +6,7 @@ export type WorkerPreferences = {
   name: string;
   language: AppLanguage;
   voiceInputEnabled: boolean;
+  theme: "light" | "dark";
 };
 
 const legacyStorageKey = "mazdoormate.preferences";
@@ -13,7 +14,8 @@ const storageKey = () => `mazdoormate.preferences.${encodeURIComponent(getActive
 const defaults: WorkerPreferences = {
   name: "",
   language: "en",
-  voiceInputEnabled: true
+  voiceInputEnabled: true,
+  theme: "light"
 };
 
 export function getPreferences(): WorkerPreferences {
@@ -28,7 +30,8 @@ export function getPreferences(): WorkerPreferences {
     const preferences: WorkerPreferences = {
       name: typeof value.name === "string" ? value.name : "",
       language: value.language === "hi" || value.language === "te" ? value.language : "en",
-      voiceInputEnabled: typeof value.voiceInputEnabled === "boolean" ? value.voiceInputEnabled : true
+      voiceInputEnabled: typeof value.voiceInputEnabled === "boolean" ? value.voiceInputEnabled : true,
+      theme: value.theme === "dark" ? "dark" : "light"
     };
     if (!localStorage.getItem(key) && saved) localStorage.setItem(key, JSON.stringify(preferences));
     return preferences;

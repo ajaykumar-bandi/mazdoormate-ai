@@ -12,6 +12,7 @@ import { getSpeechRecognition } from "../voice/speech";
 import { voiceCopy } from "../translations/voice";
 import { getWorkEntries } from "../services/workEntries";
 import { clearPendingVoiceWorkDraft, savePendingVoiceWorkDraft } from "../services/pendingVoiceWorkDraft";
+import { interpretLocally, isWorkStatement } from "../ai/localFallback";
 import { executeVoiceAction, prepareVoiceAction, updateVoiceDraft } from "../services/voiceWorkflow";
 import type { VoiceDraft, VoicePendingAction } from "../services/voiceWorkflow";
 import type { ConversationInterpretation, SupportedLanguage } from "../../server/ai/schema";
@@ -35,6 +36,7 @@ const copy = {
     audioReady: "Recording ready to transcribe", aiNotSaved: "AI suggestions only. Nothing is saved; review details before adding a record.",
     confirmBeforeSave: "Review and confirm before adding this record.",
     sourceAi: "AI interpretation",
+    sourceLocal: "Interpreted on this device",
     reviewNotSaved: "Review the details. Nothing has been saved yet.",
     draftTitle: "Your work draft",
     draftInProgress: "I’ll open Add Work with these details and ask about anything missing. Nothing is saved until you confirm.",
@@ -93,6 +95,7 @@ const copy = {
     audioReady: "रिकॉर्डिंग लिखित रूप के लिए तैयार है", aiNotSaved: "AI का सुझाव है, रिकॉर्ड सेव नहीं हुआ। जोड़ने से पहले जानकारी जांचें।",
     confirmBeforeSave: "यह रिकॉर्ड जोड़ने से पहले जानकारी जांचें और पुष्टि करें।",
     sourceAi: "AI की समझ",
+    sourceLocal: "इस डिवाइस पर समझा गया",
     reviewNotSaved: "जानकारी जांचें। अभी कुछ सेव नहीं हुआ है।",
     draftTitle: "आपका काम का ड्राफ्ट",
     draftInProgress: "इन जानकारियों के साथ काम का फ़ॉर्म खुलेगा और बाकी जानकारी के लिए सवाल पूछे जाएंगे। पुष्टि से पहले कुछ सेव नहीं होगा।",
@@ -150,6 +153,7 @@ const copy = {
     audioReady: "రికార్డింగ్ వచనంగా మార్చడానికి సిద్ధంగా ఉంది", aiNotSaved: "ఇది AI సూచన మాత్రమే; ఏ రికార్డూ సేవ్ కాలేదు. జోడించే ముందు వివరాలు పరిశీలించండి.",
     confirmBeforeSave: "ఈ రికార్డును జోడించే ముందు వివరాలను పరిశీలించి నిర్ధారించండి.",
     sourceAi: "AI అర్థం చేసుకుంది",
+    sourceLocal: "ఈ పరికరంలో అర్థం చేసుకుంది",
     reviewNotSaved: "వివరాలను పరిశీలించండి. ఇంకా ఏదీ సేవ్ కాలేదు.",
     draftTitle: "మీ పని డ్రాఫ్ట్",
     draftInProgress: "ఈ వివరాలతో పని ఫారమ్ తెరుచుకుంటుంది; మిగిలిన వివరాల కోసం ప్రశ్నలు అడుగుతాను. మీరు నిర్ధారించేవరకు ఏదీ సేవ్ కాదు.",
@@ -293,7 +297,7 @@ export function HomePage() {
   const [aiError, setAiError] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [assistantReply, setAssistantReply] = useState("");
-  const [interpretationSource, setInterpretationSource] = useState<"AI assistant" | null>(null);
+  const [interpretationSource, setInterpretationSource] = useState<"AI assistant" | "On-device fallback" | null>(null);
   const [workflowLink, setWorkflowLink] = useState<"/work" | "/guardian" | "">("");
   const [voiceDraft, setVoiceDraft] = useState<VoiceDraft | null>(null);
   const [pendingWrite, setPendingWrite] = useState<VoicePendingAction | null>(null);
@@ -376,9 +380,12 @@ export function HomePage() {
     }
   };
 
-  const handleInterpretation = async (result: ConversationInterpretation) => {
+  const handleInterpretation = async (
+    result: ConversationInterpretation,
+    source: "AI assistant" | "On-device fallback" = "AI assistant"
+  ) => {
     setAiResponse(result);
-    setInterpretationSource("AI assistant");
+    setInterpretationSource(source);
     setAiError("");
     setWorkflowLink("");
 
@@ -476,9 +483,23 @@ export function HomePage() {
         : await interpretWorkNote(submitted, conversationId.current, language);
       conversationId.current = response.conversationId;
       if (response.result.transcript) setVoiceText(response.result.transcript);
+      if (response.result.intent === "UNKNOWN" && !audio && isWorkStatement(submitted)) {
+        const local = interpretLocally(submitted, entries, language);
+        if (local.result?.intent === "RECORD_WORK") {
+          await handleInterpretation(local.result, "On-device fallback");
+          return;
+        }
+      }
       await handleInterpretation(response.result);
       if (audio) audioCapture.discardRecording();
     } catch (error) {
+      if (!audio && isWorkStatement(submitted)) {
+        const local = interpretLocally(submitted, entries, language);
+        if (local.result?.intent === "RECORD_WORK") {
+          await handleInterpretation(local.result, "On-device fallback");
+          return;
+        }
+      }
       const reason = error instanceof Error ? error.message : "The assistant is unavailable right now.";
       setAiResponse(null);
       setInterpretationSource(null);
@@ -668,7 +689,7 @@ export function HomePage() {
             </button>}
             {(assistantReply || aiResponse || interpretationSource) && <div className="assistant-result">
               {interpretationSource && <p className="assistant-source" role="status">
-                {text.sourceAi}
+                {interpretationSource === "On-device fallback" ? text.sourceLocal : text.sourceAi}
               </p>}
               {assistantReply && <p className="assistant-reply">{assistantReply}</p>}
               {voiceDraft?.intent === "RECORD_WORK" && <div className="voice-draft-progress" aria-live="polite">

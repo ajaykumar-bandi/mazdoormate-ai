@@ -1,17 +1,19 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { AppLayout } from "./layouts/AppLayout";
 import { AuthPage } from "./pages/AuthPage";
-import { GuardianPage } from "./pages/GuardianPage";
+const GuardianPage = lazy(() => import("./pages/GuardianPage").then(module => ({ default: module.GuardianPage })));
 import { HomePage } from "./pages/HomePage";
-import { PassportPage } from "./pages/PassportPage";
-import { ProfilePage } from "./pages/ProfilePage";
+const PassportPage = lazy(() => import("./pages/PassportPage").then(module => ({ default: module.PassportPage })));
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then(module => ({ default: module.ProfilePage })));
 import { WelcomePage } from "./pages/WelcomePage";
-import { WorkHistoryPage } from "./pages/WorkHistoryPage";
+const WorkHistoryPage = lazy(() => import("./pages/WorkHistoryPage").then(module => ({ default: module.WorkHistoryPage })));
 import "./styles.css";
 import "./premium.css";
+import "./redesign.css";
+import "./theme.css";
 
 function AppRoutes() {
   const { state, session } = useAuth();
@@ -40,7 +42,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AuthProvider>
       <BrowserRouter>
-        <AppRoutes />
+        <Suspense fallback={<main className="app-loading" role="status">Loading…</main>}><AppRoutes /></Suspense>
       </BrowserRouter>
     </AuthProvider>
   </React.StrictMode>

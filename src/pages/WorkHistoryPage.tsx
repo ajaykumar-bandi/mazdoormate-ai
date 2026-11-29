@@ -9,6 +9,8 @@ import { usePreferences } from "../hooks/usePreferences";
 import { pageText } from "../translations/pages";
 import { useVoiceInput } from "../hooks/useVoiceInput";
 import { interpretWorkNote } from "../ai/gemini";
+import { parseSpokenDate } from "../services/spokenDate";
+import { isExplicitNoAmount, isOptionalSkip } from "../services/voiceAnswers";
 import type { WorkEntry } from "../types/work";
 import { conversationEntitiesSchema, type ConversationEntities, type SupportedLanguage } from "../../server/ai/schema";
 import {
@@ -151,6 +153,16 @@ function applyVoiceEntities(form: WorkForm, entities: ConversationEntities): Wor
   };
 }
 
+function applySpokenDate(form: WorkForm, field: VoiceFormField, date: string): WorkForm {
+  switch (field) {
+    case "workDate": return { ...form, workDate: date };
+    case "initialPaymentDate": return { ...form, initialPaymentDate: date };
+    case "initialAdvanceDate": return { ...form, initialAdvanceDate: date };
+    case "paymentDueDate": return { ...form, paymentDueDate: date };
+    default: return form;
+  }
+}
+
 function voiceQuestion(field: VoiceFormField, language: SupportedLanguage): string {
   const en: Record<VoiceFormField, string> = {
     contractorName: "Who was the contractor?",
@@ -209,14 +221,62 @@ function voiceQuestion(field: VoiceFormField, language: SupportedLanguage): stri
   return (language === "hi" ? hi : language === "te" ? te : en)[field];
 }
 
-function isOptionalSkip(text: string): boolean {
-  return /^(?:skip|not available|i don't know|dont know|none|no|छोड़ें|छोड़ो|नहीं पता|मुझे नहीं पता|नहीं है|कोई नहीं|స్కిప్|వదిలేయండి|తెలియదు|ఏమీ లేదు|లేదు)[.!?।]*$/iu
-    .test(text.trim());
-}
-
-function isExplicitNoAmount(text: string): boolean {
-  return /^(?:0+(?:\.0+)?|₹\s*0|none|no|no payment|no advance|nothing|not received|did not receive(?: any)? (?:payment|advance)|didn't receive(?: any)? (?:payment|advance)|कोई नहीं|कुछ नहीं|नहीं मिला(?: है)?|नहीं है|शून्य|ఏమీ లేదు|ఏదీ లేదు|లేదు|రాలేదు)[.!?।]*$/iu
-    .test(text.trim());
+function voiceAnswerHint(field: VoiceFormField, language: SupportedLanguage): string {
+  const en: Record<VoiceFormField, string> = {
+    contractorName: "Try saying: “My contractor is Ravi.”",
+    workDate: "Try saying: “I worked on 12 Dec 2026” or “I worked yesterday.”",
+    workCategory: "Try saying: “I did construction work.”",
+    workplace: "Try saying: “I worked near the bus stand.”",
+    workingHours: "Try saying: “I worked 8 hours per day.”",
+    daysWorked: "Try saying: “I worked for 6 days.”",
+    wage: "Try saying: “My daily wage was ₹800” or “I earned ₹4,800 total.”",
+    workDescription: "Try saying: “I laid bricks and mixed cement.”",
+    initialPayment: "Try saying: “I received ₹2,000 as payment,” or say “0” if none.",
+    initialPaymentDate: "Try saying: “I received the payment on 12 Dec 2026.”",
+    initialAdvance: "Try saying: “I received ₹200 as an advance,” or say “0” if none.",
+    initialAdvanceDate: "Try saying: “I received the advance on 12 Dec 2026.”",
+    paymentDueDate: "Try saying: “My payment is due on 12 Dec 2026.”",
+    contractorPhone: "Try saying: “My contractor’s number is 9876543210,” or say “skip.”",
+    skills: "Try saying: “I can do masonry and painting,” or say “skip.”",
+    notes: "Try saying: “Add this note: I can work weekends,” or say “skip.”"
+  };
+  const hi: Record<VoiceFormField, string> = {
+    contractorName: "ऐसे कहें: “मेरे ठेकेदार रवि हैं।”",
+    workDate: "ऐसे कहें: “मैंने 12 दिसंबर 2026 को काम किया” या “मैंने कल काम किया।”",
+    workCategory: "ऐसे कहें: “मैंने निर्माण का काम किया।”",
+    workplace: "ऐसे कहें: “मैंने बस अड्डे के पास काम किया।”",
+    workingHours: "ऐसे कहें: “मैंने रोज़ 8 घंटे काम किया।”",
+    daysWorked: "ऐसे कहें: “मैंने 6 दिन काम किया।”",
+    wage: "ऐसे कहें: “मेरी रोज़ की मज़दूरी ₹800 थी” या “मेरी कुल कमाई ₹4,800 हुई।”",
+    workDescription: "ऐसे कहें: “मैंने ईंटें लगाईं और सीमेंट मिलाया।”",
+    initialPayment: "ऐसे कहें: “मुझे ₹2,000 भुगतान मिला”; कुछ नहीं मिला तो “0” कहें।",
+    initialPaymentDate: "ऐसे कहें: “मुझे 12 दिसंबर 2026 को भुगतान मिला।”",
+    initialAdvance: "ऐसे कहें: “मुझे ₹200 एडवांस मिला”; कुछ नहीं मिला तो “0” कहें।",
+    initialAdvanceDate: "ऐसे कहें: “मुझे 12 दिसंबर 2026 को एडवांस मिला।”",
+    paymentDueDate: "ऐसे कहें: “मुझे 12 दिसंबर 2026 तक भुगतान मिलना है।”",
+    contractorPhone: "ऐसे कहें: “ठेकेदार का नंबर 9876543210 है”; पता न हो तो “छोड़ें” कहें।",
+    skills: "ऐसे कहें: “मुझे राजमिस्त्री और पेंटिंग का काम आता है”; नहीं जोड़ना हो तो “छोड़ें” कहें।",
+    notes: "ऐसे कहें: “मेरा नोट है, मैं सप्ताहांत में काम कर सकता हूँ”; नोट नहीं जोड़ना हो तो “छोड़ें” कहें।"
+  };
+  const te: Record<VoiceFormField, string> = {
+    contractorName: "ఇలా చెప్పండి: “నా కాంట్రాక్టర్ రవి.”",
+    workDate: "ఇలా చెప్పండి: “నేను 12 డిసెంబర్ 2026న పని చేశాను” లేదా “నేను నిన్న పని చేశాను.”",
+    workCategory: "ఇలా చెప్పండి: “నేను నిర్మాణ పనులు చేశాను.”",
+    workplace: "ఇలా చెప్పండి: “నేను బస్ స్టాండ్ దగ్గర పని చేశాను.”",
+    workingHours: "ఇలా చెప్పండి: “నేను రోజుకు 8 గంటలు పని చేశాను.”",
+    daysWorked: "ఇలా చెప్పండి: “నేను 6 రోజులు పని చేశాను.”",
+    wage: "ఇలా చెప్పండి: “నా రోజువారీ కూలి ₹800” లేదా “నా మొత్తం సంపాదన ₹4,800.”",
+    workDescription: "ఇలా చెప్పండి: “నేను ఇటుకలు పేర్చి సిమెంట్ కలిపాను.”",
+    initialPayment: "ఇలా చెప్పండి: “నాకు ₹2,000 చెల్లింపు వచ్చింది”; ఏదీ రాకపోతే “0” చెప్పండి.",
+    initialPaymentDate: "ఇలా చెప్పండి: “నాకు 12 డిసెంబర్ 2026న చెల్లింపు వచ్చింది.”",
+    initialAdvance: "ఇలా చెప్పండి: “నాకు ₹200 అడ్వాన్స్ వచ్చింది”; ఏదీ రాకపోతే “0” చెప్పండి.",
+    initialAdvanceDate: "ఇలా చెప్పండి: “నాకు 12 డిసెంబర్ 2026న అడ్వాన్స్ వచ్చింది.”",
+    paymentDueDate: "ఇలా చెప్పండి: “నాకు 12 డిసెంబర్ 2026న చెల్లింపు రావాలి.”",
+    contractorPhone: "ఇలా చెప్పండి: “కాంట్రాక్టర్ నంబర్ 9876543210”; తెలియకపోతే “వదిలేయండి” అని చెప్పండి.",
+    skills: "ఇలా చెప్పండి: “నాకు మేస్త్రీ పని, పెయింటింగ్ వచ్చు”; జోడించకూడదంటే “వదిలేయండి” అని చెప్పండి.",
+    notes: "ఇలా చెప్పండి: “గమనికగా, నేను వారాంతాల్లో పని చేయగలను”; జోడించకూడదంటే “వదిలేయండి” అని చెప్పండి."
+  };
+  return (language === "hi" ? hi : language === "te" ? te : en)[field];
 }
 
 function voiceFieldLabel(field: VoiceFormField, text: typeof pageText.en): string {
@@ -278,6 +338,11 @@ export function WorkHistoryPage() {
   const [voiceAnswer, setVoiceAnswer] = useState("");
   const [voiceAssistantReply, setVoiceAssistantReply] = useState("");
   const [voiceBusy, setVoiceBusy] = useState(false);
+  const [voiceSavePromptOpen, setVoiceSavePromptOpen] = useState(false);
+  const confirmedVoiceSaveRef = useRef(false);
+  const promptedVoiceSaveIdRef = useRef<string | null>(null);
+  const voiceSaveDialogRef = useRef<HTMLElement | null>(null);
+  const saveButtonRef = useRef<HTMLButtonElement | null>(null);
   const voiceAnswerHandler = useRef<(transcript: string) => void>(() => undefined);
   const formVoice = useVoiceInput((transcript) => {
     setVoiceAnswer(transcript);
@@ -288,6 +353,66 @@ export function WorkHistoryPage() {
   const fieldValueStatus = (field: VoiceFormField) => voiceFieldStatuses[field];
   const nextVoiceField = missingFields[0] ?? null;
   const voiceFlowComplete = voiceDraftActive && missingFields.length === 0;
+
+  useEffect(() => {
+    const question = nextVoiceField ? voiceQuestion(nextVoiceField, preferences.language) : "";
+    if (!showForm || !voiceDraftActive || !preferences.voiceInputEnabled || voiceBusy ||
+      !question || !voiceAssistantReply.includes(question) ||
+      formVoice.status !== "Awaiting Confirmation" || formVoice.recognitionActive || formVoice.isStarting) return;
+    formVoice.startListening();
+  }, [
+    formVoice.isStarting,
+    formVoice.recognitionActive,
+    formVoice.startListening,
+    formVoice.status,
+    nextVoiceField,
+    preferences.language,
+    preferences.voiceInputEnabled,
+    showForm,
+    voiceAssistantReply,
+    voiceBusy,
+    voiceDraftActive
+  ]);
+
+  useEffect(() => {
+    if (!showForm || !voiceDraftActive || !voiceFlowComplete ||
+      promptedVoiceSaveIdRef.current === submissionId) return;
+    promptedVoiceSaveIdRef.current = submissionId;
+    setVoiceSavePromptOpen(true);
+  }, [showForm, submissionId, voiceDraftActive, voiceFlowComplete]);
+
+  useEffect(() => {
+    if (!voiceSavePromptOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = voiceSaveDialogRef.current;
+    const focusable = () => dialog?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    focusable()?.[0]?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !saving) {
+        setVoiceSavePromptOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items?.length) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [saving, voiceSavePromptOpen]);
 
   const load = async () => {
     try {
@@ -481,6 +606,9 @@ export function WorkHistoryPage() {
   const cancelForm = () => {
     clearPendingVoiceWorkDraft();
     handledVoiceDraftId.current = null;
+    confirmedVoiceSaveRef.current = false;
+    promptedVoiceSaveIdRef.current = null;
+    setVoiceSavePromptOpen(false);
     setShowForm(false);
     setEditingId(null);
   };
@@ -536,7 +664,8 @@ export function WorkHistoryPage() {
     if (!answer || voiceBusy) return;
     if (!voiceDraftActive) startVoiceForm();
     const currentQuestion = missingVoiceFields(form, skippedFields)[0] ?? null;
-    if (isOptionalSkip(answer)) {
+    const isAmountQuestion = currentQuestion === "initialPayment" || currentQuestion === "initialAdvance";
+    if (isOptionalSkip(answer, currentQuestion) || (isAmountQuestion && isExplicitNoAmount(answer))) {
       if ((currentQuestion === "initialPayment" || currentQuestion === "initialAdvance") && isExplicitNoAmount(answer)) {
         const updated = currentQuestion === "initialPayment"
           ? { ...form, initialPayment: "0" }
@@ -569,6 +698,38 @@ export function WorkHistoryPage() {
       const skipped = [...new Set([...skippedFields, currentQuestion])];
       setSkippedFields(skipped);
       const next = missingVoiceFields(form, skipped)[0] ?? null;
+      const message = next
+        ? voiceQuestion(next, preferences.language)
+        : preferences.language === "hi"
+          ? "सभी जानकारी तैयार है। फ़ॉर्म जांचें और काम का दिन सेव करें पर क्लिक करें।"
+          : preferences.language === "te"
+            ? "అన్ని వివరాలు సిద్ధంగా ఉన్నాయి. ఫారమ్ పరిశీలించి పని రోజును సేవ్ చేయండి నొక్కండి."
+            : "All details are ready. Review the form and click Save work day.";
+      setVoiceAssistantReply(message);
+      await formVoice.speak(message);
+      return;
+    }
+
+    if (currentQuestion === "workDate" || currentQuestion === "initialPaymentDate" ||
+      currentQuestion === "initialAdvanceDate" || currentQuestion === "paymentDueDate") {
+      const date = parseSpokenDate(answer);
+      if (!date) {
+        const question = voiceQuestion(currentQuestion, preferences.language);
+        const retry = preferences.language === "hi"
+          ? "मैं तारीख नहीं समझ पाया। कृपया दिन, महीना और साल फिर से बताएं। उदाहरण: 12 दिसंबर 2026।"
+          : preferences.language === "te"
+            ? "తేదీ అర్థం కాలేదు. దయచేసి రోజు, నెల, సంవత్సరం మళ్లీ చెప్పండి. ఉదాహరణ: 12 డిసెంబర్ 2026."
+            : "I couldn't recognize that date. Please say the day, month, and year again.";
+        setVoiceAssistantReply(question);
+        setVoiceAnswer("");
+        await formVoice.speak(`${retry} ${question}`);
+        return;
+      }
+      const updated = applySpokenDate(form, currentQuestion, date);
+      setForm(updated);
+      setVoiceEntities(entitiesFromForm(updated, preferences.language));
+      setVoiceAnswer("");
+      const next = missingVoiceFields(updated, skippedFields)[0] ?? null;
       const message = next
         ? voiceQuestion(next, preferences.language)
         : preferences.language === "hi"
@@ -707,6 +868,13 @@ export function WorkHistoryPage() {
       setError("Enter a valid advance amount and any received-payment dates.");
       return;
     }
+    if (voiceDraftActive && editingId === null && !confirmedVoiceSaveRef.current) {
+      promptedVoiceSaveIdRef.current = submissionId;
+      setVoiceSavePromptOpen(true);
+      setError("");
+      return;
+    }
+    confirmedVoiceSaveRef.current = false;
     const confirmation = editingId === null
       ? `${text.workType}: ${input.workCategory} · ${text.contractor}: ${input.contractorName}\n${text.recordedTotal}: ${formatPaise(input.agreedWagePaise)}\n${text.initialPayment}: ${formatPaise(initialPayment)}\n${text.advanceReceived}: ${formatPaise(initialAdvance)}`
       : `${text.workType}: ${input.workCategory} · ${text.contractor}: ${input.contractorName}\n${text.wage}: ${formatPaise(input.agreedWagePaise)}`;
@@ -728,6 +896,8 @@ export function WorkHistoryPage() {
         setNotice("Work record updated. Your correction history was saved.");
       }
       setShowForm(false);
+      setVoiceSavePromptOpen(false);
+      promptedVoiceSaveIdRef.current = null;
       setEditingId(null);
       clearPendingVoiceWorkDraft();
       handledVoiceDraftId.current = null;
@@ -740,6 +910,16 @@ export function WorkHistoryPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const confirmVoiceSave = () => {
+    if (!voiceFormRef.current?.reportValidity()) return;
+    confirmedVoiceSaveRef.current = true;
+    setVoiceSavePromptOpen(false);
+    requestAnimationFrame(() => {
+      if (voiceFormRef.current) voiceFormRef.current.requestSubmit();
+      else confirmedVoiceSaveRef.current = false;
+    });
   };
 
   const openPaymentForm = (entry: WorkEntry) => {
@@ -827,14 +1007,18 @@ export function WorkHistoryPage() {
     {notice && <p className="form-notice" role="status">{notice}<button type="button" aria-label="Dismiss message" onClick={() => setNotice("")}><X size={17} /></button></p>}
     {error && <p className="form-error" id="work-error" role="alert">{error}</p>}
 
-    {showForm && <form ref={voiceFormRef} className="entry-form panel" onSubmit={submitForm} aria-labelledby="entry-form-title">
+    {showForm && <>
+    <form ref={voiceFormRef} className="entry-form panel" onSubmit={submitForm} aria-labelledby="entry-form-title">
       <div className="form-heading"><div><h3 id="entry-form-title">{editingId === null ? text.addForm : text.editForm}</h3><p>{text.localRecord}</p></div><div className="form-heading-actions">{editingId === null && !voiceDraftActive && <button className="button button-outline" type="button" onClick={startVoiceForm}>{preferences.language === "hi" ? "आवाज़ से भरें" : preferences.language === "te" ? "వాయిస్‌తో నింపండి" : "Fill by voice"}</button>}<button className="icon-button" type="button" aria-label="Close form" onClick={cancelForm}><X size={19} /></button></div></div>
       {voiceDraftActive && <section className="work-voice-assistant" aria-labelledby="work-voice-title">
         <div className="subsection-title"><div>
           <h4 id="work-voice-title">{preferences.language === "hi" ? "बोलकर फ़ॉर्म भरें" : preferences.language === "te" ? "మాట్లాడి ఫారమ్ నింపండి" : "Complete this form by voice"}</h4>
-          <p>{preferences.language === "hi" ? "जवाब फ़ॉर्म में तुरंत भरेंगे। आप किसी भी समय हाथ से बदलाव कर सकते हैं; सेव करने से पहले कुछ नहीं लिखा जाएगा।" : preferences.language === "te" ? "మీ సమాధానాలు వెంటనే ఫారమ్‌లో నిండుతాయి. ఎప్పుడైనా చేతితో సవరించండి; సేవ్ నొక్కేవరకు ఏదీ నమోదు కాదు." : "Answers fill the form immediately. You can edit any field; nothing is saved until you click Save work day."}</p>
+          <p>{preferences.language === "hi" ? "हर सवाल के बाद मैं अपने आप सुनूंगा। जवाब फ़ॉर्म में तुरंत भरेंगे; आप उन्हें बदल सकते हैं। सेव करने से पहले कुछ नहीं लिखा जाएगा।" : preferences.language === "te" ? "ప్రతి ప్రశ్న తర్వాత నేను స్వయంచాలకంగా వింటాను. సమాధానాలు ఫారమ్‌లో నిండుతాయి; మీరు సవరించవచ్చు. సేవ్ నొక్కేవరకు ఏదీ నమోదు కాదు." : "After each question, I’ll listen automatically. Answers fill the form immediately, and you can edit any field. Nothing is saved until you click Save work day."}</p>
         </div></div>
-        {nextVoiceField && <p className="work-voice-question" role="status">{voiceQuestion(nextVoiceField, preferences.language)}</p>}
+        {nextVoiceField && <>
+          <p className="work-voice-question" role="status">{voiceQuestion(nextVoiceField, preferences.language)}</p>
+          <p className="work-voice-hint">{voiceAnswerHint(nextVoiceField, preferences.language)}</p>
+        </>}
         <div className="work-voice-answer">
           <label htmlFor="work-voice-answer">{preferences.language === "hi" ? "अपना जवाब बोलें या लिखें" : preferences.language === "te" ? "సమాధానం మాట్లాడండి లేదా టైప్ చేయండి" : "Speak or type your answer"}</label>
           <textarea id="work-voice-answer" rows={2} value={voiceAnswer} onChange={(event) => setVoiceAnswer(event.target.value)} />
@@ -912,8 +1096,32 @@ export function WorkHistoryPage() {
         <label className={statusClass("skills")}>{text.skills}<input name="skills" autoComplete="off" value={form.skills} onChange={(event) => setField("skills", event.target.value)} placeholder={text.skills} /></label>
         <label className={`voice-note-field ${statusClass("notes") ?? ""}`}>{text.voiceNote}<textarea name="notes" maxLength={1000} value={form.notes} onChange={(event) => setField("notes", event.target.value)} /></label>
       </div>
-      <div className="form-actions"><button className="button button-primary" type="submit" disabled={saving || (voiceDraftActive && !voiceFlowComplete)}>{saving ? "Saving…" : editingId === null ? text.save : text.saveChanges}</button><button className="button button-outline" type="button" onClick={cancelForm}>{text.cancel}</button></div>
-    </form>}
+      <div className="form-actions"><button ref={saveButtonRef} className="button button-primary" type="submit" disabled={saving || (voiceDraftActive && !voiceFlowComplete)}>{saving ? "Saving…" : editingId === null ? text.save : text.saveChanges}</button><button className="button button-outline" type="button" onClick={cancelForm}>{text.cancel}</button></div>
+    </form>
+    {voiceSavePromptOpen && reviewInput && <div className="voice-save-overlay" onMouseDown={(event) => {
+      if (event.target === event.currentTarget && !saving) setVoiceSavePromptOpen(false);
+    }}>
+      <section ref={voiceSaveDialogRef} className="voice-save-dialog panel" role="dialog" aria-modal="true" aria-labelledby="voice-save-title" aria-describedby="voice-save-description">
+        <h3 id="voice-save-title">{preferences.language === "hi" ? "काम का रिकॉर्ड सेव करें?" : preferences.language === "te" ? "పని రికార్డును సేవ్ చేయాలా?" : "Save this work record?"}</h3>
+        <p id="voice-save-description">{preferences.language === "hi" ? "सेव करने से पहले दर्ज की गई जानकारी जांचें।" : preferences.language === "te" ? "సేవ్ చేయడానికి ముందు నమోదు చేసిన వివరాలను పరిశీలించండి." : "Review the details before saving this work record."}</p>
+        <dl>
+          <div><dt>{text.contractor}</dt><dd>{reviewInput.contractorName}</dd></div>
+          <div><dt>{text.workType}</dt><dd>{reviewInput.workCategory}</dd></div>
+          <div><dt>{text.workDate}</dt><dd>{reviewInput.workDate}</dd></div>
+          <div><dt>{text.workplace}</dt><dd>{reviewInput.workplace}</dd></div>
+          <div><dt>{text.recordedTotal}</dt><dd>{formatPaise(reviewInput.agreedWagePaise)}</dd></div>
+          <div><dt>{text.initialPayment}</dt><dd>{formatPaise(reviewPayment)}</dd></div>
+          <div><dt>{text.advanceReceived}</dt><dd>{formatPaise(form.initialAdvance.trim() ? parseRupeesToPaise(form.initialAdvance) ?? 0 : 0)}</dd></div>
+          <div><dt>{text.dueDate}</dt><dd>{form.paymentDueDate || "—"}</dd></div>
+        </dl>
+        <div className="form-actions voice-save-actions">
+          <button className="button button-outline" type="button" onClick={() => setVoiceSavePromptOpen(false)} disabled={saving}>{preferences.language === "hi" ? "वापस जाकर जांचें" : preferences.language === "te" ? "తిరిగి వెళ్లి పరిశీలించండి" : "Go back and review"}</button>
+          <button className="button button-danger" type="button" onClick={cancelForm} disabled={saving}>{preferences.language === "hi" ? "रद्द करें" : preferences.language === "te" ? "రద్దు చేయండి" : "Cancel"}</button>
+          <button className="button button-primary" type="button" onClick={confirmVoiceSave} disabled={saving}>{saving ? text.save : preferences.language === "hi" ? "हाँ, सेव करें" : preferences.language === "te" ? "అవును, సేవ్ చేయండి" : "Yes, save work"}</button>
+        </div>
+      </section>
+    </div>}
+    </>}
 
     <div className="history-toolbar panel">
       <label className="search-field"><Search size={19} aria-hidden="true" /><span className="sr-only">{text.search}</span><input type="search" name="work-search" autoComplete="off" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={text.search} /></label>

@@ -1,4 +1,5 @@
 import type { AppLanguage } from "../services/preferences";
+import { parseSpokenDate } from "../services/spokenDate";
 import { formatPaise, totalEarned, totalPending } from "../financial/wages";
 import type { WorkEntry } from "../types/work";
 import type { ConversationEntities, ConversationInterpretation, MissingField, SupportedIntent, SupportedLanguage } from "../../server/ai/schema";
@@ -26,6 +27,17 @@ function normalize(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLocaleLowerCase(languageLocale("en"));
 }
 
+function normalizeDigits(text: string): string {
+  const numeralSets = ["०१२३४५६७८९", "౦౧౨౩౪౫౬౭౮౯"];
+  return [...text].map((character) => {
+    for (const numerals of numeralSets) {
+      const index = numerals.indexOf(character);
+      if (index >= 0) return String(index);
+    }
+    return character;
+  }).join("");
+}
+
 export function isAffirmativeConfirmation(text: string): boolean {
   const value = normalize(text).replace(/[.!?।،,]+/gu, " ").replace(/\s+/g, " ").trim();
   return new Set([
@@ -42,6 +54,11 @@ export function isNegativeConfirmation(text: string): boolean {
     "नहीं", "नही", "नहीं सेव करें", "नही सेव करें", "रद्द", "रद्द करें", "कैंसल", "मत सेव करें",
     "వద్దు", "వద్దు రద్దు చేయండి", "రద్దు", "రద్దు చేయండి", "క్యాన్సిల్", "సేవ్ చేయవద్దు"
   ]).has(value);
+}
+
+export function isWorkStatement(text: string): boolean {
+  return /\bworked\b|\bdid\s+(?:some\s+)?work\b|\bwork(?:ed)?\s+for\b|\b(?:add|record|log)\s+(?:a\s+)?(?:new\s+)?work\b|\bi\s+have\s+get\b|\bi\s+(?:got|have\s+got)\b|\b(?:received|gained|earned)\b|काम.{0,60}(?:किया|की|था|करा|दर्ज|जोड़)|मजदूरी की|मज़दूरी की|काम जोड़|काम दर्ज|పని చేశా|పని చేశాను|పనిచేశాను|పని నమోదు|పని జోడ/iu
+    .test(text);
 }
 
 function contractorFromText(text: string, entries: WorkEntry[]): string | null {
@@ -79,63 +96,8 @@ function dateLabel(date: string, language: AppLanguage): string {
     .format(new Date(`${date}T00:00:00`));
 }
 
-function normalizeDigits(text: string): string {
-  const numeralSets = ["०१२३४५६७८९", "౦౧౨౩౪౫౬౭౮౯"];
-  return [...text].map((character) => {
-    for (const numerals of numeralSets) {
-      const index = numerals.indexOf(character);
-      if (index >= 0) return String(index);
-    }
-    return character;
-  }).join("");
-}
-
-function currentIndiaDate(): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
-function shiftDate(date: string, days: number): string {
-  const value = new Date(`${date}T00:00:00.000Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
-
-function validDate(year: string, month: string, day: string): string | null {
-  const result = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-  const parsed = new Date(`${result}T00:00:00.000Z`);
-  return parsed.getUTCFullYear() === Number(year) &&
-    parsed.getUTCMonth() + 1 === Number(month) &&
-    parsed.getUTCDate() === Number(day)
-    ? result
-    : null;
-}
-
-function dateFromText(text: string, language: AppLanguage): string | null {
-  const normalized = normalizeDigits(text);
-  const iso = normalized.match(/\b(20\d{2}-\d{1,2}-\d{1,2})\b/);
-  if (iso) {
-    const [year, month, day] = iso[1]!.split("-");
-    return validDate(year!, month!, day!);
-  }
-  const numeric = normalized.match(/\b(\d{1,2})[/. -](\d{1,2})[/. -](20\d{2})\b/);
-  if (numeric) return validDate(numeric[3]!, numeric[2]!, numeric[1]!);
-  if (/\btoday\b|आज|ఈ రోజు|నేడు/i.test(normalized)) return currentIndiaDate();
-  if (/\byesterday\b|कल|నిన్న/i.test(normalized)) return shiftDate(currentIndiaDate(), -1);
-  if (/\btomorrow\b/i.test(normalized)) return shiftDate(currentIndiaDate(), 1);
-  if (language === "hi" && /आज/.test(normalized)) return currentIndiaDate();
-  return null;
-}
-
 function numberAfter(text: string, pattern: RegExp): number | null {
-  const normalized = normalizeDigits(text);
-  const match = normalized.match(pattern);
+  const match = text.match(pattern);
   if (!match) return null;
   const value = match[1];
   if (value && /^\d+(?:\.\d+)?$/.test(value)) return Number(value);
@@ -207,7 +169,7 @@ function extractWorkEntities(text: string, entries: WorkEntry[], language: AppLa
   const paymentAmountRupees = amountAfter(input, paymentPhrases) ?? amountBefore(input, paymentPhrases);
   const advancePhrases = "\\badvance\\b|एडवांस|अग्रिम|అడ్వాన్స్";
   const advanceAmountRupees = amountAfter(input, advancePhrases) ?? amountBefore(input, advancePhrases);
-  const date = dateFromText(input, language);
+  const date = parseSpokenDate(input);
   const explicitDate = date ?? null;
   const descMatch = input.match(/(?:work description|काम का विवरण|పని వివరణ)\s*[:=-]\s*([^,।.]+)/iu);
   const dueDateMatch = input.match(/(?:due|payment due|भुगतान की तारीख|చెల్లింపు గడువు)\s*(?:on|date|को|తేదీ)?\s*[:=-]?\s*(20\d{2}-\d{2}-\d{2})/iu);
@@ -344,7 +306,7 @@ function continueLocalWork(
 
   const normalized = normalizeDigits(text).trim();
   if (!normalized) return entities;
-  const parsedDate = dateFromText(normalized, language);
+  const parsedDate = parseSpokenDate(normalized);
   const amountMatch = normalized.match(/(?:₹|rs\.?\s*|inr\s*)?([\d,]+(?:\.\d{1,2})?\s*k?)\s*(?:rupees?|रुपये|रुपए|రూపాయలు?)?/iu);
   const amount = amountMatch?.[1] ? parseAmount(amountMatch[1]) : null;
   switch (expected) {
@@ -422,8 +384,7 @@ export function interpretLocally(
     };
   }
 
-  const workMention = /\bworked\b|\bdid\s+(?:some\s+)?work\b|\bwork(?:ed)?\s+for\b|\bi\s+have\s+get\b|\bi\s+(?:got|have\s+got)\b|\b(?:received|gained|earned)\b|काम.{0,60}(?:किया|की|था|करा)|मजदूरी की|मज़दूरी की|పని చేశా|పని చేశాను|పనిచేశాను/iu.test(text);
-  if (workMention || previous?.intent === "RECORD_WORK") {
+  if (isWorkStatement(text) || previous?.intent === "RECORD_WORK") {
     const entities = previous?.intent === "RECORD_WORK"
       ? continueLocalWork(text, entries, language, previous)
       : extractWorkEntities(text, entries, language);

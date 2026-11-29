@@ -1,7 +1,6 @@
-import { BriefcaseBusiness, Fingerprint, HeartHandshake, House, Mic, UserRound } from "lucide-react";
+import { BriefcaseBusiness, Fingerprint, HeartHandshake, House, LogOut, Mic, Sun, UserRound } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import { languageNames, type AppLanguage } from "../services/preferences";
-import { authText } from "../translations/auth";
+import { languageNames, type AppLanguage, type WorkerPreferences } from "../services/preferences";
 
 const navigation: Record<AppLanguage, Array<{ to: string; label: string; icon: typeof House; end?: boolean }>> = {
   en: [
@@ -30,13 +29,22 @@ const navigation: Record<AppLanguage, Array<{ to: string; label: string; icon: t
 type Props = {
   language: AppLanguage;
   workerName: string;
+  workerEmail?: string;
+  theme: WorkerPreferences["theme"];
   isAccount?: boolean;
   onNavigate?: () => void;
+  onToggleTheme: () => void;
+  onSignOut?: () => void;
 };
 
-export function Sidebar({ language, workerName, isAccount = false, onNavigate }: Props) {
+export function Sidebar({ language, workerName, workerEmail, theme, isAccount = false, onNavigate, onToggleTheme, onSignOut }: Props) {
   const links = navigation[language];
   const initials = workerName.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
+  const fallbackName = language === "hi" ? "आपकी प्रोफ़ाइल" : language === "te" ? "మీ ప్రొఫైల్" : "Your profile";
+  const themeLabel = theme === "dark"
+    ? language === "hi" ? "सफ़ेद थीम पर जाएं" : language === "te" ? "తెలుపు థీమ్‌కు మారండి" : "Switch to light theme"
+    : language === "hi" ? "काली थीम पर जाएं" : language === "te" ? "నలుపు థీమ్‌కు మారండి" : "Switch to black-and-white theme";
+  const signOutLabel = language === "hi" ? "साइन आउट करें" : language === "te" ? "సైన్ అవుట్ చేయండి" : "Sign out";
 
   return (
     <aside className="sidebar">
@@ -54,7 +62,14 @@ export function Sidebar({ language, workerName, isAccount = false, onNavigate }:
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-promise"><span className="promise-shield" aria-hidden="true">✓</span><p><strong>{language === "en" ? "Your records stay yours" : language === "hi" ? "आपका रिकॉर्ड, आपका अधिकार" : "మీ రికార్డులు మీవే"}</strong><span>{languageNames[language]}</span></p></div>
-        <div className="side-profile"><span className="avatar" aria-hidden="true">{initials || <UserRound size={17} />}</span><div className="side-user"><strong>{workerName || (language === "hi" ? "आपका नाम" : language === "te" ? "మీ పేరు" : "Your profile")}</strong><span>{isAccount ? authText[language].accountMode : language === "en" ? "This device" : language === "hi" ? "यह डिवाइस" : "ఈ పరికరం"}</span></div></div>
+        <div className="side-profile">
+          <span className="avatar" aria-hidden="true">{initials || <UserRound size={17} />}</span>
+          <div className="side-user"><strong>{workerName || fallbackName}</strong><span>{workerEmail || (language === "en" ? "This device" : language === "hi" ? "यह डिवाइस" : "ఈ పరికరం")}</span></div>
+          <div className="side-actions">
+            <button className="side-action" type="button" aria-label={themeLabel} title={themeLabel} onClick={onToggleTheme}><Sun size={18} aria-hidden="true" /></button>
+            {isAccount && onSignOut && <button className="side-action" type="button" aria-label={signOutLabel} title={signOutLabel} onClick={onSignOut}><LogOut size={18} aria-hidden="true" /></button>}
+          </div>
+        </div>
       </div>
     </aside>
   );

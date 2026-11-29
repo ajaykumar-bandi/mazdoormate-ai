@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldCheck, Volume2, Wallet } from "lucide-react";
+import { ArrowRight, ShieldCheck, Volume2, Wallet, Mic } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { isSupabaseConfigured } from "../auth/supabase";
@@ -18,7 +18,7 @@ export function WelcomePage() {
 
   return <main className="welcome-screen">
     <div className="welcome-brand"><span className="welcome-brand-icon"><Wallet size={25} aria-hidden="true" /></span><span>Mazdoor<span>Mate</span></span></div>
-    <section className="welcome-card" aria-labelledby="welcome-title">
+    <div className="auth-layout"><aside className="auth-hero"><span className="brand-mark"><Mic size={30} aria-hidden="true" /></span><strong>MazdoorMate AI</strong><h2>{text.welcomeTitle}</h2><p>{text.welcomeCopy}</p></aside><section className="welcome-card" aria-labelledby="welcome-title">
       <div className="welcome-mark"><ShieldCheck size={30} aria-hidden="true" /></div>
       <p className="welcome-eyebrow">{text.welcomeEyebrow}</p>
       <h1 id="welcome-title">{text.welcomeTitle}</h1>
@@ -44,6 +44,6 @@ export function WelcomePage() {
         {!isSupabaseConfigured && <p className="welcome-cloud-note">{text.cloudUnavailable}</p>}
       </div>
       <p className="welcome-privacy">{text.accountRequired}</p>
-    </section>
+    </section></div>
   </main>;
 }

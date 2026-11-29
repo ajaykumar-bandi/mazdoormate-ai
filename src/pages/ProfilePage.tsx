@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Download, Globe2, LockKeyhole, LogOut, Mic, ShieldCheck, Trash2, UserRound, Upload, CloudDownload } from "lucide-react";
+import { Download, Globe2, LockKeyhole, LogOut, Mic, Moon, ShieldCheck, Sun, Trash2, UserRound, Upload, CloudDownload } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { isSupabaseConfigured } from "../auth/supabase";
 import { usePreferences } from "../hooks/usePreferences";
@@ -124,6 +124,14 @@ export function ProfilePage() {
         <label className="profile-name-field">{text.name}<input name="name" autoComplete="name" maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder={text.namePlaceholder} /></label>
         <button className="button button-primary" type="submit">{text.saveName}</button>
       </form>
+
+      <section className="settings-section" aria-labelledby="appearance-heading">
+        <div className="settings-section-title"><span className="setting-icon">{preferences.theme === "dark" ? <Moon size={19} aria-hidden="true" /> : <Sun size={19} aria-hidden="true" />}</span><div>
+          <h3 id="appearance-heading">{preferences.language === "hi" ? "दिखावट" : preferences.language === "te" ? "రూపం" : "Appearance"}</h3>
+          <p>{preferences.language === "hi" ? "स्पष्ट काले और सफ़ेद रंगों के बीच बदलें।" : preferences.language === "te" ? "స్పష్టమైన నలుపు-తెలుపు రూపానికి మారండి." : "Use a high-contrast black-and-white theme."}</p>
+        </div></div>
+        <label className="setting-toggle-row"><span><strong>{preferences.language === "hi" ? "काली थीम" : preferences.language === "te" ? "నలుపు థీమ్" : "Black-and-white theme"}</strong><small>{preferences.language === "hi" ? "इस डिवाइस पर आपकी पसंद सेव होगी।" : preferences.language === "te" ? "మీ ఎంపిక ఈ పరికరంలో సేవ్ అవుతుంది." : "Your choice is saved on this device."}</small></span><input type="checkbox" checked={preferences.theme === "dark"} onChange={(event) => update({ theme: event.target.checked ? "dark" : "light" })} /></label>
+      </section>
 
       <section className="settings-section" aria-labelledby="account-heading">
         <div className="settings-section-title"><span className="setting-icon"><ShieldCheck size={19} aria-hidden="true" /></span><div>

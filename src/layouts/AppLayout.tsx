@@ -1,6 +1,6 @@
-import { Menu, X } from "lucide-react";
+import { Menu, X, House, BriefcaseBusiness, HeartHandshake, Fingerprint, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
 import { useAuth } from "../auth/AuthProvider";
 import { usePreferences } from "../hooks/usePreferences";
@@ -12,6 +12,7 @@ const pageTitles: Record<AppLanguage, Record<string, string>> = {
   te: { "/": "హోమ్", "/work": "పని చరిత్ర", "/guardian": "వేతన రక్షణ", "/passport": "పని పాస్‌పోర్ట్", "/profile": "ప్రొఫైల్ & గోప్యత" }
 };
 
+const mobileIcons = [House, BriefcaseBusiness, HeartHandshake, Fingerprint, UserRound];
 const mobileItems = [
   { to: "/", name: { en: "Home", hi: "होम", te: "హోమ్" } },
   { to: "/work", name: { en: "Work", hi: "काम", te: "పని" } },
@@ -23,18 +24,40 @@ const mobileItems = [
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { preferences, update } = usePreferences();
-  const { state: workspace, session } = useAuth();
+  const { state: workspace, session, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [signOutError, setSignOutError] = useState("");
   const title = pageTitles[preferences.language][location.pathname] ?? pageTitles.en["/"];
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
+  const handleSignOut = async () => {
+    setSignOutError("");
+    try {
+      await signOut();
+      navigate("/welcome", { replace: true });
+    } catch (cause) {
+      console.error("Could not sign out.", cause);
+      setSignOutError(cause instanceof Error ? cause.message : "Sign-out could not be completed.");
+    }
+  };
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={preferences.theme}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       {menuOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className={`sidebar-wrap${menuOpen ? " sidebar-open" : ""}`}>
-        <Sidebar language={preferences.language} workerName={preferences.name || session?.user.email || ""} isAccount={workspace === "account"} onNavigate={() => setMenuOpen(false)} />
+        <Sidebar
+          language={preferences.language}
+          workerName={preferences.name || session?.user.user_metadata?.full_name || ""}
+          workerEmail={session?.user.email ?? undefined}
+          theme={preferences.theme}
+          isAccount={workspace === "account"}
+          onNavigate={() => setMenuOpen(false)}
+          onToggleTheme={() => update({ theme: preferences.theme === "dark" ? "light" : "dark" })}
+          onSignOut={() => void handleSignOut()}
+        />
       </div>
       <main className="main-area" id="main-content">
         <header className="topbar">
@@ -48,14 +71,15 @@ export function AppLayout() {
             </select>
           </label>
         </header>
+        {signOutError && <p className="form-error" role="alert">{signOutError}</p>}
         <div className="page-content"><Outlet /></div>
       </main>
       <nav className="mobile-nav" aria-label="Main navigation">
-        {mobileItems.map(({ to, name }) => (
+        {mobileItems.map(({ to, name }, index) => { const Icon = mobileIcons[index]; return (
           <NavLink key={to} to={to} end={to === "/"} aria-label={pageTitles[preferences.language][to]}>
-            <span>{name[preferences.language]}</span>
+            <Icon size={21} aria-hidden="true" /><span>{name[preferences.language]}</span>
           </NavLink>
-        ))}
+        ); })}
       </nav>
     </div>
   );

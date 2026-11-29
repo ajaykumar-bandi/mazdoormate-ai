@@ -1,0 +1,243 @@
+.side-profile { gap: 8px; }
+.side-user { flex: 1; }
+.side-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; }
+.side-action {
+  display: grid;
+  width: 34px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+}
+.side-action:hover { color: var(--blue-deep); background: #eff6ff; }
+
+.voice-save-overlay {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  overflow-y: auto;
+  padding: 20px;
+  background: rgb(0 0 0 / 62%);
+}
+.voice-save-dialog {
+  width: min(100%, 560px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
+}
+.voice-save-dialog h3 { margin: 0; color: var(--blue-deep); font-size: 22px; }
+.voice-save-dialog > p { margin: 7px 0 18px; color: var(--muted); line-height: 1.5; }
+.voice-save-dialog dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.voice-save-dialog dl > div { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--ivory); }
+.voice-save-dialog dt { color: var(--muted); font-size: 12px; }
+.voice-save-dialog dd { margin: 3px 0 0; color: var(--ink); font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+.voice-save-actions { justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.voice-save-actions .button { white-space: normal; }
+
+.app-shell[data-theme="dark"] {
+  --blue: #ededed;
+  --blue-deep: #fff;
+  --amber: #f5f5f5;
+  --amber-soft: #252525;
+  --ivory: #080808;
+  --white: #151515;
+  --ink: #f5f5f5;
+  --muted: #dedede;
+  --subtle: #bdbdbd;
+  --line: #3a3a3a;
+  --success: #d3f4dc;
+  --success-soft: #1b3021;
+  --danger: #ffc2c2;
+  --danger-soft: #3a2020;
+  --shadow-card: 0 5px 20px rgb(0 0 0 / 35%);
+  color-scheme: dark;
+  color: #f5f5f5;
+  background: #080808;
+}
+.app-shell[data-theme="dark"] *:not(svg):not(path) {
+  color: #f2f2f2;
+  border-color: #3a3a3a;
+}
+.app-shell[data-theme="dark"] .sidebar {
+  color: #fff;
+  background: #000;
+  border-color: #333;
+}
+.app-shell[data-theme="dark"] .sidebar .brand-mark {
+  color: #000;
+  background: #fff;
+}
+.app-shell[data-theme="dark"] .sidebar .nav-link:hover,
+.app-shell[data-theme="dark"] .sidebar .nav-link.active,
+.app-shell[data-theme="dark"] .mobile-nav a.active {
+  color: #fff;
+  background: #292929;
+}
+.app-shell[data-theme="dark"] .sidebar .nav-link.active::before { background: #fff; }
+.app-shell[data-theme="dark"] .sidebar .sidebar-promise {
+  background: #111;
+  border-color: #383838;
+}
+.app-shell[data-theme="dark"] .sidebar .promise-shield,
+.app-shell[data-theme="dark"] .avatar {
+  color: #fff;
+  background: #292929;
+}
+.app-shell[data-theme="dark"] .topbar,
+.app-shell[data-theme="dark"] .mobile-nav {
+  background: #0a0a0a;
+  border-color: #383838;
+}
+.app-shell[data-theme="dark"] .voice-card {
+  color: #fff;
+  background: linear-gradient(125deg, #121212, #303030);
+}
+.app-shell[data-theme="dark"] .panel,
+.app-shell[data-theme="dark"] .stat-card,
+.app-shell[data-theme="dark"] .history-card,
+.app-shell[data-theme="dark"] .contractor-balance,
+.app-shell[data-theme="dark"] .passport-card,
+.app-shell[data-theme="dark"] .passport-filter-panel,
+.app-shell[data-theme="dark"] .timeline-panel,
+.app-shell[data-theme="dark"] .profile-card,
+.app-shell[data-theme="dark"] .history-toolbar,
+.app-shell[data-theme="dark"] .entry-form,
+.app-shell[data-theme="dark"] .work-voice-assistant,
+.app-shell[data-theme="dark"] .work-voice-review,
+.app-shell[data-theme="dark"] .assistant-result,
+.app-shell[data-theme="dark"] .assistant-details,
+.app-shell[data-theme="dark"] .transcript-card,
+.app-shell[data-theme="dark"] .manual-voice-fallback,
+.app-shell[data-theme="dark"] .audio-fallback {
+  color: #f5f5f5;
+  background: #151515;
+  border-color: #393939;
+}
+.app-shell[data-theme="dark"] input,
+.app-shell[data-theme="dark"] select,
+.app-shell[data-theme="dark"] textarea {
+  color: #fff;
+  background-color: #1d1d1d;
+  border-color: #555;
+}
+.app-shell[data-theme="dark"] input::placeholder,
+.app-shell[data-theme="dark"] textarea::placeholder { color: #c2c2c2; opacity: 1; }
+.app-shell[data-theme="dark"] .button-primary,
+.app-shell[data-theme="dark"] .voice-cta {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+}
+.app-shell[data-theme="dark"] .button-outline,
+.app-shell[data-theme="dark"] .button-danger,
+.app-shell[data-theme="dark"] .icon-button,
+.app-shell[data-theme="dark"] .language-option,
+.app-shell[data-theme="dark"] .clear-filter,
+.app-shell[data-theme="dark"] .side-action {
+  color: #fff;
+  background: #1a1a1a;
+  border-color: #606060;
+}
+.app-shell[data-theme="dark"] .button-outline:hover,
+.app-shell[data-theme="dark"] .language-option:hover,
+.app-shell[data-theme="dark"] .language-option.selected,
+.app-shell[data-theme="dark"] .side-action:hover {
+  color: #fff;
+  background: #303030;
+  border-color: #aaa;
+}
+.app-shell[data-theme="dark"] .button-danger:hover { background: #382323; }
+.app-shell[data-theme="dark"] .setting-icon,
+.app-shell[data-theme="dark"] .badge,
+.app-shell[data-theme="dark"] .skill-tags span,
+.app-shell[data-theme="dark"] .work-voice-check {
+  color: #fff;
+  background: #242424;
+  border-color: #555;
+}
+.app-shell[data-theme="dark"] .work-voice-question,
+.app-shell[data-theme="dark"] .due-date-list li,
+.app-shell[data-theme="dark"] .ledger-history-item,
+.app-shell[data-theme="dark"] .badge-paid,
+.app-shell[data-theme="dark"] .badge-pending,
+.app-shell[data-theme="dark"] .guardian-live,
+.app-shell[data-theme="dark"] .passport-id,
+.app-shell[data-theme="dark"] .tip-banner {
+  color: #fff;
+  background: #242424;
+  border-color: #555;
+}
+.app-shell[data-theme="dark"] .entry-form .work-voice-field-missing :is(input, textarea, select),
+.app-shell[data-theme="dark"] .entry-form .work-voice-field-skipped :is(input, textarea, select) {
+  color: #fff;
+  background: #242424;
+}
+.app-shell[data-theme="dark"] .entry-form .work-voice-field-invalid :is(input, textarea, select) {
+  color: #fff;
+  background: #3a2222;
+}
+.app-shell[data-theme="dark"] .stat-icon,
+.app-shell[data-theme="dark"] .company-avatar,
+.app-shell[data-theme="dark"] .contractor-avatar,
+.app-shell[data-theme="dark"] .guardian-icon,
+.app-shell[data-theme="dark"] .empty-state .empty-icon,
+.app-shell[data-theme="dark"] .section-icon,
+.app-shell[data-theme="dark"] .passport-avatar,
+.app-shell[data-theme="dark"] .due-icon,
+.app-shell[data-theme="dark"] .reminder-icon,
+.app-shell[data-theme="dark"] .tip-icon,
+.app-shell[data-theme="dark"] .voice-shield {
+  color: #fff;
+  background: #282828;
+  border-color: #555;
+}
+.app-shell[data-theme="dark"] .due-card {
+  color: #fff;
+  background: #171717;
+  border-color: #3a3a3a;
+}
+.app-shell[data-theme="dark"] .guardian-summary {
+  color: #fff;
+  background: #191919;
+  background-image: none;
+}
+.app-shell[data-theme="dark"] .voice-save-dialog {
+  color: #fff;
+  background: #151515;
+  border-color: #555;
+}
+.app-shell[data-theme="dark"] .voice-save-dialog dl > div { background: #202020; }
+.app-shell[data-theme="dark"] .form-notice,
+.app-shell[data-theme="dark"] .form-error,
+.app-shell[data-theme="dark"] .inline-error {
+  color: #fff;
+  background: #222;
+  border-color: #555;
+}
+.app-shell[data-theme="dark"] .voice-cta:hover,
+.app-shell[data-theme="dark"] .button-primary:hover {
+  color: #000;
+  background: #dedede;
+}
+.app-shell[data-theme="dark"] :focus-visible { outline-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .side-action { transition: none; }
+}
+@media (max-width: 560px) {
+  .voice-save-overlay { align-items: end; padding: 10px; }
+  .voice-save-dialog { max-height: 90dvh; border-radius: 18px; }
+  .voice-save-dialog dl { grid-template-columns: 1fr; }
+  .voice-save-actions { justify-content: stretch; }
+  .voice-save-actions .button { flex: 1 1 100%; }
+}
